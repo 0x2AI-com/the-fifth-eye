@@ -1,0 +1,28 @@
+{
+  "name": "openclaw-crew-guard",
+  "version": "0.1.0",
+  "description": "Report OpenShell network denials to a NemeOS room",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": ["dist", "openclaw.plugin.json", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "engines": {"node": ">=24.16.0"},
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "typebox": "1.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.0"
+  },
+  "peerDependencies": {"openclaw": ">=2026.12.16"},
+  "peerDependenciesMeta": {"openclaw": {"optional": true}},
+  "openclaw": {
+    "extensions": ["./dist/index.js"],
+    "compat": {"pluginApi": ">=2026.12.16", "minGatewayVersion": "2026.12.16"}
+  }
+}

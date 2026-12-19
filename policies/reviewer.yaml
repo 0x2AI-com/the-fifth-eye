@@ -1,0 +1,17 @@
+# OpenShell policy for the "reviewer" agent (OpenClaw profile: reviewer).
+# Same walls as the builder. The reviewer gets its own copy of the repo to run
+# the tests in; OpenClaw's workspaceAccess "ro" means nothing it changes there
+# is synced back. (A read-only /sandbox is not an option: the workspace upload
+# then writes nothing and still reports success.)
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/usr, /lib, /lib64, /etc, /bin, /sbin, /opt]
+  read_write: [/tmp, /dev/null]  # shells and npm write to /dev/null
+process:
+  run_as_user: "1000"
+  run_as_group: "1000"
+# No network_policies: every outbound connection is denied and logged.
+# Refuse to start without Landlock (the kernel file walls) rather than run without them.
+landlock:
+  compatibility: hard_requirement

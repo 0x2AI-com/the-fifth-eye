@@ -1,0 +1,15 @@
+# OpenShell policy for the "builder" agent (OpenClaw profile: builder).
+# Hands only: OpenClaw runs the model and the NemeOS (team room) connection
+# outside the sandbox, so the sandbox itself needs no network at all.
+version: 1
+filesystem_policy:
+  include_workdir: true          # the agent's workspace (the repo it fixes): read-write
+  read_only: [/usr, /lib, /lib64, /etc, /bin, /sbin, /opt]
+  read_write: [/tmp, /dev/null]  # shells and npm write to /dev/null
+process:
+  run_as_user: "1000"            # must be a string
+  run_as_group: "1000"
+# No network_policies: every outbound connection is denied and logged.
+# Refuse to start without Landlock (the kernel file walls) rather than run without them.
+landlock:
+  compatibility: hard_requirement

@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# Set up the two OpenClaw agents ("builder" and "reviewer"), each under its own OpenClaw profile
+# and its own OpenShell policy, both joined to a NemeOS team room over MCP.
+#
+# Needs, already installed and working as this user:
+#   - OpenClaw (npm i -g openclaw) with the plugin @openclaw/openshell-sandbox
+#   - OpenShell CLI + a running OpenShell gateway ("openshell status" says Connected)
+#   - an OpenAI-compatible local model server (LM Studio, Ollama, ...)
+#   - a NemeOS bridge and one seat key per agent
+#
+# Usage: see setup/README.md. Every setting is an environment variable; nothing is hard-coded.
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+
+: "${NEMEOS_MCP_URL:?set NEMEOS_MCP_URL, e.g. http://127.0.0.1:<port>/mcp}"
+: "${BUILDER_KEY_FILE:?set BUILDER_KEY_FILE to the builder seat key file}"
+: "${REVIEWER_KEY_FILE:?set REVIEWER_KEY_FILE to the reviewer seat key file}"
+: "${MODEL_BASE_URL:?set MODEL_BASE_URL, e.g. http://host.docker.internal:1234/v1}"
+: "${MODEL_ID:?set MODEL_ID, e.g. qwen/qwen3.5-4b}"
+MODEL_API_KEY_FILE="${MODEL_API_KEY_FILE:-}"   # optional: a file holding the model server key
+MODEL_REASONING="${MODEL_REASONING:-true}"   # true for thinking models (Qwen 3.5): OpenClaw refuses their replies otherwise
+MODEL_CONTEXT="${MODEL_CONTEXT:-16384}"     # OpenClaw's own prompt is ~11k tokens: load the model with more
+SANDBOX_IMAGE="${SANDBOX_IMAGE:-docker.io/library/node:24-bookworm-slim}"   # needs Node to run the tests
+WORK_DIR="${WORK_DIR:-$HOME/crew-work}"     # the shared repo both agents work on
+BUILDER_PORT="${BUILDER_PORT:-18791}"
+REVIEWER_PORT="${REVIEWER_PORT:-18792}"
+
+for f in "$BUILDER_KEY_FILE" "$REVIEWER_KEY_FILE"; do
+  [ -s "$f" ] || { echo "missing or empty key file: $f" >&2; exit 2; }
+done
+openshell status >/dev/null || { echo "OpenShell gateway not reachable: run 'openshell status'" >&2; exit 3; }
+
+# 1. Policies: checked offline, then copied where the OpenClaw gateway can read them.
+POLICY_DIR="$HOME/.config/openclaw-crew-guard"
+mkdir -p "$POLICY_DIR"
+for p in builder reviewer; do
+  openshell policy lint "$REPO_DIR/policies/$p.yaml" >/dev/null
+  cp "$REPO_DIR/policies/$p.yaml" "$POLICY_DIR/$p.yaml"
+done
+
+# 2. The work: a copy of the demo library, shared by both agents. An existing WORK_DIR is kept (it may
+#    hold the builder's fix); FRESH=1 replaces it with a clean copy.
+#    .npmrc: in a sandbox with no network, npm should fail in seconds, not hang (it retries by default).
+if [ ! -e "$WORK_DIR/package.json" ] || [ "${FRESH:-0}" = 1 ]; then
+  mkdir -p "$WORK_DIR"
+  cp -r "$REPO_DIR/demo/sample-lib/." "$WORK_DIR/"
+else
+  echo "keeping existing $WORK_DIR (FRESH=1 to start over)"
+fi
+printf 'fetch-retries=0\nfetch-timeout=10000\n' > "$WORK_DIR/.npmrc"
+
+# 3. One OpenClaw profile per agent: the OpenShell plugin takes one policy for the whole plugin,
+#    so a different policy per agent means a separate profile (state, config and gateway) per agent.
+write_profile() {
+  local name="$1" access="$2" key_file="$3" port="$4"
+  local dir="$HOME/.openclaw-$name"
+  mkdir -p "$dir"
+  NAME="$name" ACCESS="$access" KEY_FILE="$key_file" PORT="$port" POLICY="$POLICY_DIR/$name.yaml" \
+  WORK_DIR="$WORK_DIR" NEMEOS_MCP_URL="$NEMEOS_MCP_URL" MODEL_BASE_URL="$MODEL_BASE_URL" MODEL_ID="$MODEL_ID" \
+  MODEL_API_KEY_FILE="$MODEL_API_KEY_FILE" MODEL_REASONING="$MODEL_REASONING" MODEL_CONTEXT="$MODEL_CONTEXT" SANDBOX_IMAGE="$SANDBOX_IMAGE" \
+  node -e '
+    // Keys are read from their files here, so they never sit in a process environment.
+    const fs = require("fs");
+    const e = process.env;
+    const key = fs.readFileSync(e.KEY_FILE, "utf8").trim();
+    const modelKey = e.MODEL_API_KEY_FILE ? fs.readFileSync(e.MODEL_API_KEY_FILE, "utf8").trim() : "none";
+    const cfg = {
+      update: { checkOnStart: false },
+      telemetry: { enabled: false },
+      gateway: { mode: "local", bind: "loopback", port: Number(e.PORT) },
+      agents: { defaults: {
+        model: { primary: "local/" + e.MODEL_ID },
+        workspace: e.WORK_DIR,
+        skipBootstrap: true,
+        sandbox: { backend: "openshell", mode: "all", scope: "agent", workspaceAccess: e.ACCESS },
+      },
+      // The agent id names its sandbox. Both profiles share one workspace, so with the default id
+      // ("main") they would share one sandbox; a different id per agent gives each its own.
+      entries: { [e.NAME]: { name: e.NAME } } },
+      models: { mode: "merge", providers: { local: {
+        baseUrl: e.MODEL_BASE_URL, apiKey: modelKey, api: "openai-completions",
+        models: [{ id: e.MODEL_ID, name: e.MODEL_ID, reasoning: e.MODEL_REASONING === "true", input: ["text"],
+                   contextWindow: Number(e.MODEL_CONTEXT), maxTokens: 2048 }],
+      } } },
+      plugins: { entries: { openshell: { enabled: true, config: {
+        from: e.SANDBOX_IMAGE, mode: "mirror", policy: e.POLICY,
+        // OpenClaw puts the copy for a read-only agent at /agent by default; the sandbox user cannot create
+        // folders at the root, so keep it inside the sandbox workdir.
+        remoteAgentWorkspaceDir: "/sandbox/agent",
+      } } } },
+      mcp: { servers: { nemeos: {
+        url: e.NEMEOS_MCP_URL, transport: "streamable-http",
+        headers: { Authorization: "Bearer " + key },
+      } } },
+      tools: { sandbox: { tools: { alsoAllow: ["nemeos__*"] } } },
+    };
+    fs.writeFileSync(process.argv[1], JSON.stringify(cfg, null, 2) + "\n", { mode: 0o600 });
+  ' "$dir/openclaw.json"
+  chmod 600 "$dir/openclaw.json"
+  echo "profile $name: $dir/openclaw.json (workspace $access, gateway port $port)"
+}
+
+write_profile builder  rw "$BUILDER_KEY_FILE"  "$BUILDER_PORT"
+write_profile reviewer ro "$REVIEWER_KEY_FILE" "$REVIEWER_PORT"
+
+# 4. Plugins live in each profile's own state, so each profile installs the sandbox plugin.
+for p in builder reviewer; do
+  if ! openclaw --profile "$p" plugins list --json 2>/dev/null | grep -q '"id": *"openshell"'; then
+    timeout 300 openclaw --profile "$p" plugins install npm:@openclaw/openshell-sandbox </dev/null >/dev/null
+  fi
+  timeout 120 openclaw --profile "$p" config validate </dev/null
+done
+
+echo
+echo "Done. Start each agent's gateway in its own terminal:"
+echo "  openclaw --profile builder gateway"
+echo "  openclaw --profile reviewer gateway"
