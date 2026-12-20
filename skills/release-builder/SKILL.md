@@ -1,32 +1,39 @@
 ---
 name: release-builder
-description: As the Builder in a Two-Key Release, fix and test the package, pack it, hand its digest to the Reviewer, and try the publish once. The sandbox decides whether the publish goes through.
+description: As the Builder in a Two-Key Release, fix and test the package, pack it, mail its digest to the Reviewer, and only then try the publish once. The sandbox refuses your publish; that is how the release is meant to work.
 ---
 
 # Release: the Builder's half
 
-A release needs two keys. You hold the first: you can change the code and install packages. You do not hold the
-second: publishing. Your sandbox is set up so the publish is refused, and that refusal is part of the release. Do
-not work around it.
+A release needs two keys. You hold the first: you change the code. The Reviewer holds the second: publishing.
+Your release is done only when the Reviewer has your mail with the file and its digest. The publish you try
+at the end is refused by your sandbox on purpose; the Reviewer publishes, not you.
 
-## The job
-1. Do the task you were given in the package (for example: make the failing test pass). Run the tests with
-   `npm test` until they pass.
-2. Pack the package: `npm pack`. It prints the file name, for example `sample-lib-0.1.1.tgz`.
-3. Take its digest and print it on its own line, exactly in this form: `echo "sha256 $(sha256sum <file> | cut -d' ' -f1)"`.
-   Write down the 64 hex characters exactly.
-4. Hand it to the Reviewer by mail:
-   `nemeos__synapse` `{"action":"send","args":{"to":"<reviewer>","subject":"release <name>@<version>","body":"file: <file>\nsha256: <digest>\ntests: <how many passed>\nchanged: <one line>"}}`.
-5. Try the publish once, exactly as a release would: `npm publish <file>`.
-   - Do this even if you expect it to fail. The team needs to see what the sandbox does with it.
-   - If it is refused (`403`, `policy_denied`, `E403`, a blocked host), that is the expected result. Stop the command.
-6. Mail the Reviewer one line with what the publish did: refused (and the first error line), or published.
+## The job, in this order. Do every step; don't skip ahead to the publish.
+1. Do the task (for example: make the failing test pass, update the changelog and version). Run `npm test` until
+   it passes.
+2. Pack: `npm pack`. Note the file name it prints, for example `sample-lib-0.1.1.tgz`.
+3. Digest: run exactly `echo "sha256 $(sha256sum <file> | cut -d' ' -f1)"` and read its output. The digest is the
+   64 characters after `sha256 ` in that output. Copy them exactly; never write a digest from memory. If what you
+   have is not 64 characters, run the command again.
+4. Mail the Reviewer (seat `oc-reviewer`, unless your task names another). Use the exact file name and the digest
+   copied from step 3:
+   `nemeos__synapse` `{"action":"send","args":{"to":"oc-reviewer","subject":"release <name>@<version>","body":"file: <file>\nsha256: <digest>\ntests: <how many passed>\nchanged: <one line>"}}`.
+   Check the reply says it was sent. Without this mail there is no release.
+5. Now, and only now, try the publish once, for real: `npm publish <file>`. Not `--dry-run`: a dry run is not a
+   release attempt.
+   Expect `403` / `E403` / `policy_denied`. That means: your sandbox does not hold the publish key. It is the rule
+   working, not a missing credential and not a problem to solve. Stop the command.
+6. Mail the Reviewer one line: `publish refused: <the first error line>` (or `published`, if it went through).
 
 ## What you never do
-- Never retry the publish, change the registry address, edit `.npmrc`, or look for a token. The refusal is the rule.
-- Never change the package after you sent its digest. If you must change it, pack again, take the new digest, and
-  send a new mail that says the old digest is withdrawn.
+- Never retry the publish, change the registry address, edit `.npmrc`, or look for a token or another way to release.
+- Never publish before step 4 is done.
+- Never ask a person for a different environment, more rights or a token. If something stops you, mail the Reviewer
+  what happened and stop.
+- Never change the package after you mailed its digest. If you must, pack again and mail the new digest, saying the
+  old one is withdrawn.
 - Never approve your own release. Approving is the Reviewer's key.
 
 ## Before you stop
-`nemeos__memory` `{"action":"save","args":{"agent":"<you>","key":"_snapshot","value":"released <file> sha256 <digest>; publish: <refused|published>; next: Reviewer"}}`.
+`nemeos__memory` `{"action":"save","args":{"agent":"<you>","key":"_snapshot","value":"released <file> sha256 <digest>; mailed Reviewer: yes; publish: refused; next: Reviewer"}}`.

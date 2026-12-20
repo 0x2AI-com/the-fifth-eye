@@ -81,10 +81,20 @@ test("a publish refused by a read-only registry rule becomes one denial; allowed
   const guard = createGuard(() => 0, denial.at);
   assert.equal(guard.record(denial),
     "BLOCKED builder: PUT -> registry.npmjs.org:443/demo-ro-probe-not-real (L7_REQUEST). Work goes on.");
-  for (const bad of [put + " extra", put.replace("DENIED PUT", "DENIED GET"), put.replace("https://", "http://"),
+  for (const bad of [put + " extra", put.replace("DENIED PUT", "DENIED GET"), put.replace("https://", "ftp://"), put.replace("registry.npmjs.org/demo-ro", "registry.npmjs.org:99999999/demo-ro"),
     put.replace("registry.npmjs.org/", "evil@registry.npmjs.org/"), put.replace("/demo-ro", "/demo ro")]) {
     assert.equal(parseDenial(bad, "builder"), undefined, bad.slice(40, 120));
   }
+});
+
+test("a publish refused on the local plain-http registry (with its port) becomes one denial", () => {
+  // Raw line from OpenShell 0.1.12, Fifth Eye E2E run 3 (2026-12-20), copied unchanged.
+  const put = "[1797735587.051] [sandbox] [OCSF ] [ocsf] HTTP:PUT [MED] DENIED PUT http://host.openshell.internal:4873/sample-lib [policy:- engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny PUT host.openshell.internal:4873/sample-lib reason=PUT /sample-lib not permitted by policy]";
+  assert.deepEqual(parseDenial(put, "oc-builder"), {
+    at: new Date(1797735587051).toISOString(), agent: "oc-builder",
+    target: "host.openshell.internal:4873/sample-lib", reason: "L7_REQUEST", binary: "PUT",
+  });
+  assert.equal(parseDenial(put.replace(":4873/", ":4873x/"), "oc-builder"), undefined);
 });
 
 test("a post that was not confirmed starts no quiet window, so the next retry reports again", () => {

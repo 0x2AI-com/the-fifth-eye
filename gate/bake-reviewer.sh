@@ -20,12 +20,15 @@ IMAGE="${2:-local/fifth-eye-reviewer:${SHA:0:12}}"
 
 CTX="$(mktemp -d)"; trap 'rm -rf "$CTX"' EXIT
 cp "$TGZ" "$CTX/$FILE"
+# Also the unpacked files, so the Reviewer reads (and cannot fix) them in place. The gate hashes only the .tgz.
+tar -xzf "$TGZ" -C "$CTX"   # -> $CTX/package/
 cat >"$CTX/Dockerfile" <<EOF
 FROM $BASE
 # The Reviewer's skill approves with curl (cached layer: runs once per base image).
 RUN command -v curl >/dev/null || (apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates >/dev/null && rm -rf /var/lib/apt/lists/*)
 # Owned by the sandbox user, and still unchangeable: the policy makes /opt read-only (Landlock).
 COPY --chown=1000:1000 $FILE /opt/release/$FILE
+COPY --chown=1000:1000 package /opt/release/package
 EOF
 docker build -q -t "$IMAGE" "$CTX" >/dev/null
 

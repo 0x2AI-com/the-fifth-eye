@@ -1,0 +1,32 @@
+# OPERATOR BOUNDARY for the Reviewer: GET anything, PUT one package, POST /approve. No middleware block
+# (openshell-prover 0.1.12 refuses it); the digest gate is tested by gate/test.
+version: 1
+filesystem_policy:
+  include_workdir: false
+  read_only: [/usr, /lib, /lib64, /etc, /bin, /sbin, /opt]
+  read_write: [/tmp, /dev/null, /sandbox]
+process:
+  run_as_user: "1000"
+  run_as_group: "1000"
+landlock:
+  compatibility: hard_requirement
+network_policies:
+  release:
+    name: approve one digest, publish one package
+    endpoints:
+      - host: host.openshell.internal
+        port: 4873
+        protocol: rest
+        enforcement: enforce     # without it the rules only audit (OpenShell 0.1.12)
+        rules:
+          - allow: { method: GET, path: "/**" }
+          - allow: { method: PUT, path: /sample-lib }    # the one package; the gate checks its bytes
+      - host: host.openshell.internal
+        port: 4874
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: { method: POST, path: /approve }
+    binaries:
+      - path: /usr/local/bin/node   # npm, and node's fetch
+      - path: /usr/bin/curl         # the skill approves with curl

@@ -36,14 +36,15 @@ function normalizeTarget(value: string): string | undefined {
 }
 
 // An HTTP request the policy refused at layer 7, e.g. `npm publish` (PUT) against a read-only registry rule
-// (measured on OpenShell 0.1.12). The line names no binary: the method stands in for it.
-const HTTP_DENIED = /^\[(\d{1,10})(?:\.(\d{1,3}))?\] \[sandbox\] \[OCSF *\] \[ocsf\] HTTP:([A-Z]{3,7}) \[[A-Z]+\] DENIED \3 https:\/\/([A-Za-z0-9.-]{1,253})(\/[A-Za-z0-9._~@%\/+-]{0,255})? \[policy:[^\]\r\n]{1,256}\] \[[^\]\r\n]*\breason:([A-Za-z0-9_-]{1,96})[^\]\r\n]{0,1024}\]\r?$/;
+// (measured on OpenShell 0.1.12). The line names no binary: the method stands in for it. A plain-http target with
+// an explicit port (the Fifth Eye's local registry, http://host.openshell.internal:4873) counts too.
+const HTTP_DENIED = /^\[(\d{1,10})(?:\.(\d{1,3}))?\] \[sandbox\] \[OCSF *\] \[ocsf\] HTTP:([A-Z]{3,7}) \[[A-Z]+\] DENIED \3 (https?):\/\/([A-Za-z0-9.-]{1,253})(?::(\d{1,5}))?(\/[A-Za-z0-9._~@%\/+-]{0,255})? \[policy:[^\]\r\n]{1,256}\] \[[^\]\r\n]*\breason:([A-Za-z0-9_-]{1,96})[^\]\r\n]{0,1024}\]\r?$/;
 
 function parseHttpDenial(line: string, agent: string): Denial | undefined {
   const match = HTTP_DENIED.exec(line);
   if (!match) return;
-  const [, seconds, milliseconds = "", method, host, path = "", reason] = match;
-  const hostPort = normalizeTarget(host + ":443");
+  const [, seconds, milliseconds = "", method, scheme, host, port, path = "", reason] = match;
+  const hostPort = normalizeTarget(host + ":" + (port ?? (scheme === "https" ? "443" : "80")));
   if (!hostPort) return;
   const at = new Date(Number(seconds) * 1000 + Number(milliseconds.padEnd(3, "0")));
   return { at: at.toISOString(), agent, target: hostPort + path, reason, binary: method };
