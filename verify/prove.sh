@@ -24,8 +24,10 @@ prove() {
   out="$("$PROVER" check --boundary "$boundary" "$candidate" 2>&1)"; rc=$?
   local result; result="$(sed -n 's/^result: //p' <<<"$out")"
   local cx; cx="$(sed -n 's/^counterexample: .*method=\([A-Z]*\) path=\([^ ]*\).*/\1 \2/p' <<<"$out")"
-  if [ "$rc" = "$want" ]; then echo "PASS  $label: $result${cx:+ (e.g. $cx)}"
-  else echo "FAIL  $label: wanted exit $want, got $rc: $result"; sed 's/^/      /' <<<"$out"; fails=$((fails+1)); fi
+  # Both must agree: the exit code AND the prover's own result line (an exit 1 from a crash is not a proof).
+  local want_result=within_boundary; [ "$want" = 1 ] && want_result=exceeds_boundary
+  if [ "$rc" = "$want" ] && [ "$result" = "$want_result" ]; then echo "PASS  $label: $result${cx:+ (e.g. $cx)}"
+  else echo "FAIL  $label: wanted exit $want + '$want_result', got $rc + '$result'"; sed 's/^/      /' <<<"$out"; fails=$((fails+1)); fi
 }
 
 strip "$REPO/policies/builder.yaml"  >"$TMP/builder.yaml"

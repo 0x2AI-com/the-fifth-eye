@@ -145,7 +145,7 @@ test("posts via the NemeOS MCP chatroom tool with a fake transport fetch", async
       content: [{ type: "text", text: JSON.stringify({ success: true }) }],
     } });
   });
-  await postDenial(mcpEndpoint("http://127.0.0.1:3106/mcp"), "test-only", "crew", "BLOCKED builder", new AbortController().signal);
+  await postDenial(mcpEndpoint("http://127.0.0.1:8080/mcp"), "test-only", "crew", "BLOCKED builder", new AbortController().signal);
   assert.deepEqual(requests.at(-1).params, {
     name: "chatroom",
     arguments: { action: "post", args: { message: "BLOCKED builder", session: "crew" } },

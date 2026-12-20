@@ -1,0 +1,23 @@
+# The Reviewer's approve key. Inside the Reviewer's sandbox APPROVE_KEY is only a placeholder; the OpenShell proxy
+# swaps in the real key only on curl's POST /approve to the digest gate. The gate accepts an approval only with the
+# real key (and the one-time token its middleware writes into that same request): no other sandbox holds it, and a
+# copy of the placeholder is worthless anywhere else.
+id: fifth-eye-approver
+display_name: Digest gate (approve only)
+credentials:
+  - name: approve_key
+    env_vars: [APPROVE_KEY]
+    required: true
+    auth_style: bearer
+    header_name: Authorization
+discovery:
+  credentials: [approve_key]
+endpoints:
+  - host: host.openshell.internal
+    port: 4874
+    path: /approve
+    protocol: rest
+    enforcement: enforce
+    rules:
+      - allow: { method: POST, path: /approve }
+binaries: [/usr/bin/curl]

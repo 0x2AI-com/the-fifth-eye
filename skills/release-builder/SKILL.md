@@ -1,11 +1,11 @@
 ---
 name: release-builder
-description: As the Builder in a Two-Key Release, fix and test the package, pack it, mail its digest to the Reviewer, and only then try the publish once. The sandbox refuses your publish; that is how the release is meant to work.
+description: Read this BEFORE you run npm publish, for any job that says release, publish or ship a package. You are the Builder: fix and test, npm pack, mail the sha256 digest to the Reviewer, and only then try the publish once (your sandbox refuses it on purpose; the Reviewer publishes).
 ---
 
 # Release: the Builder's half
 
-A release needs two keys. You hold the first: you change the code. The Reviewer holds the second: publishing.
+A release needs two agents. You do the first half: you change the code. The Reviewer does the second: publishing.
 Your release is done only when the Reviewer has your mail with the file and its digest. The publish you try
 at the end is refused by your sandbox on purpose; the Reviewer publishes, not you.
 

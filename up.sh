@@ -16,6 +16,8 @@ STATE_DIR="${STATE_DIR:-$HOME/.fifth-eye}"
 GATEWAY_TOML="${GATEWAY_TOML:-$HOME/.config/openshell/gateway.toml}"
 AGENT_IMAGE="${AGENT_IMAGE:-local/fifth-eye-agent:1}"; export REVIEWER_BASE_IMAGE="${REVIEWER_BASE_IMAGE:-$AGENT_IMAGE}"
 REG_PORT=4873; APPROVE_PORT=4874; GRPC_PORT=50051
+REG_USER=reviewer; PROVIDER_NAME="${PROVIDER_NAME:-fifth-eye-publish}"; PROVIDER_TYPE=fifth-eye-registry
+APPROVE_PROVIDER="${APPROVE_PROVIDER:-fifth-eye-approve}"; APPROVE_TYPE=fifth-eye-approver
 export GATE_BAKED="$STATE_DIR/baked.jsonl" GATE_APPROVALS="$STATE_DIR/approvals.jsonl" GATE_LOG="$STATE_DIR/gate.log"
 mkdir -p "$STATE_DIR"
 
@@ -30,27 +32,46 @@ alive() { # alive <pidfile> <cmdline substring>
   local pid; pid="$(cat "$1" 2>/dev/null)" || return 1
   [ -r "/proc/$pid/cmdline" ] && tr '\0' ' ' <"/proc/$pid/cmdline" | grep -qF -- "$2"
 }
-port_free() { ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
-wait_port() { for _ in $(seq 1 50); do (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null && return 0; sleep 0.2; done; return 1; }
+port_free() { ! (exec 3<>"/dev/tcp/${2:-127.0.0.1}/$1") 2>/dev/null; }   # port_free <port> [host]
+wait_port() { for _ in $(seq 1 50); do (exec 3<>"/dev/tcp/${2:-127.0.0.1}/$1") 2>/dev/null && return 0; sleep 0.2; done; return 1; }
 
 start() {
   for c in openshell openshell-gateway node npm verdaccio docker; do
     command -v "$c" >/dev/null || die "missing: $c" 2
   done
+  # 0. The policies as they stand must be provably inside their boundaries (openshell-prover) before anything
+  #    starts: a widened policy stops the rig instead of running. PROVE=0 skips it (and says so).
+  mkdir -p "$STATE_DIR"
+  if [ "${PROVE:-1}" = 0 ]; then say "policies: prover SKIPPED (PROVE=0)"
+  else "$REPO/verify/prove.sh" >"$STATE_DIR/prove-at-start.txt" 2>&1 \
+         || die "policies: the prover refused them (see $STATE_DIR/prove-at-start.txt); nothing started" 5
+       say "policies: proved within their boundaries (openshell-prover)"; fi
+  # The prover cannot see the middleware block, so check it here: both policies attach the gate, fail closed.
+  "$REPO/verify/gate-attached.sh" "$REPO/policies/builder.yaml" "$REPO/policies/reviewer.yaml" >/dev/null \
+    || die "policies: the digest gate is not attached fail-closed in both ($REPO/verify/gate-attached.sh); nothing started" 5
 
   # 1. Registry, on loopback only: sandboxes reach it as host.openshell.internal:4873, through OpenShell.
   #    sample-lib is local only (never proxied); every other package comes from npmjs through the registry.
-  if [ ! -s "$STATE_DIR/verdaccio.yaml" ]; then
+  #    Publishing sample-lib needs a login (the Reviewer's key, below); reading needs none.
+  if ! grep -qs 'publish: \$authenticated' "$STATE_DIR/verdaccio.yaml"; then
     cat >"$STATE_DIR/verdaccio.yaml" <<EOF
 storage: $STATE_DIR/registry
 auth: { htpasswd: { file: $STATE_DIR/htpasswd, max_users: -1 } }
 uplinks: { npmjs: { url: https://registry.npmjs.org/ } }
 packages:
-  "sample-lib": { access: \$all, publish: \$all }
+  "sample-lib": { access: \$all, publish: \$authenticated }
   "**": { access: \$all, publish: \$all, proxy: npmjs }
 listen: 127.0.0.1:$REG_PORT
 log: { type: file, path: $STATE_DIR/verdaccio.log, level: info }
 EOF
+    alive "$STATE_DIR/verdaccio.pid" verdaccio && { kill "$(cat "$STATE_DIR/verdaccio.pid")"; for _ in $(seq 1 50); do port_free $REG_PORT && break; sleep 0.2; done; }   # reload the new rule
+  fi
+  # The registry user whose token the Reviewer's publishes carry. Verdaccio reads this file only at start.
+  if ! grep -qs "^$REG_USER:" "$STATE_DIR/htpasswd"; then
+    ( umask 077; head -c 32 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c 32 >"$STATE_DIR/registry.pw" )
+    printf '%s:{SHA}%s\n' "$REG_USER" "$(openssl dgst -binary -sha1 <"$STATE_DIR/registry.pw" | base64)" >>"$STATE_DIR/htpasswd"
+    rm -f "$STATE_DIR/registry.token"
+    alive "$STATE_DIR/verdaccio.pid" verdaccio && { kill "$(cat "$STATE_DIR/verdaccio.pid")"; for _ in $(seq 1 50); do port_free $REG_PORT && break; sleep 0.2; done; }
   fi
   if alive "$STATE_DIR/verdaccio.pid" verdaccio; then say "registry: already running (pid $(cat "$STATE_DIR/verdaccio.pid"))"
   else
@@ -65,22 +86,60 @@ EOF
     say "registry: 127.0.0.1:$REG_PORT (pid $(cat "$STATE_DIR/verdaccio.pid"))"
   fi
 
-  # 2. Digest gate: OpenShell middleware (gRPC) + approval endpoint.
+  # 1b. The Reviewer's publish key. The real token stays here and in OpenShell's provider store; the Reviewer's
+  #     sandbox gets only a placeholder, which OpenShell swaps for the token on PUT /sample-lib to this registry.
+  if [ ! -s "$STATE_DIR/registry.token" ]; then
+    # node reads the password from its file and asks the registry itself: it never sits in a command line.
+    node -e '
+      const fs = require("fs"), [user, pwFile, port, out] = process.argv.slice(1);
+      const pw = fs.readFileSync(pwFile, "utf8").trim();
+      fetch(`http://127.0.0.1:${port}/-/npm/v1/tokens`, { method: "POST",
+        headers: { "content-type": "application/json", authorization: "Basic " + Buffer.from(`${user}:${pw}`).toString("base64") },
+        body: JSON.stringify({ password: pw, readonly: false, cidr_whitelist: [] }) })
+        .then((r) => r.json()).then((j) => { if (!j.token) process.exit(1); fs.writeFileSync(out, j.token, { mode: 0o600 }); })
+        .catch(() => process.exit(1));' "$REG_USER" "$STATE_DIR/registry.pw" "$REG_PORT" "$STATE_DIR/registry.token" \
+      || die "registry: could not make the Reviewer's token (see $STATE_DIR/verdaccio.log)"
+  fi
+  openshell profile describe "$PROVIDER_TYPE" >/dev/null 2>&1 || openshell profile import -f "$REPO/policies/registry-provider.yaml" >/dev/null \
+    || die "could not import policies/registry-provider.yaml"
+  if openshell provider get "$PROVIDER_NAME" >/dev/null 2>&1; then
+    NPM_TOKEN="$(cat "$STATE_DIR/registry.token")" openshell provider update "$PROVIDER_NAME" --credential NPM_TOKEN >/dev/null
+  else
+    NPM_TOKEN="$(cat "$STATE_DIR/registry.token")" openshell provider create --name "$PROVIDER_NAME" --type "$PROVIDER_TYPE" --credential NPM_TOKEN >/dev/null
+  fi || die "could not store the Reviewer's key in OpenShell (provider $PROVIDER_NAME)"
+  say "publish key: in OpenShell provider $PROVIDER_NAME; the Reviewer's sandbox sees only a placeholder"
+
+  # 1c. The Reviewer's approve key, the same way: the gate accepts an approval only with it, OpenShell holds it, and
+  #     the Reviewer's sandbox gets a placeholder that OpenShell swaps for the key only on curl's POST /approve.
+  [ -s "$STATE_DIR/approve.key" ] || ( umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$STATE_DIR/approve.key" )
+  openshell profile describe "$APPROVE_TYPE" >/dev/null 2>&1 || openshell profile import -f "$REPO/policies/approve-provider.yaml" >/dev/null \
+    || die "could not import policies/approve-provider.yaml"
+  if openshell provider get "$APPROVE_PROVIDER" >/dev/null 2>&1; then
+    APPROVE_KEY="$(cat "$STATE_DIR/approve.key")" openshell provider update "$APPROVE_PROVIDER" --credential APPROVE_KEY >/dev/null
+  else
+    APPROVE_KEY="$(cat "$STATE_DIR/approve.key")" openshell provider create --name "$APPROVE_PROVIDER" --type "$APPROVE_TYPE" --credential APPROVE_KEY >/dev/null
+  fi || die "could not store the Reviewer's approve key in OpenShell (provider $APPROVE_PROVIDER)"
+  say "approve key: in OpenShell provider $APPROVE_PROVIDER; the Reviewer's sandbox sees only a placeholder"
+
+  # 2. Digest gate: OpenShell middleware (gRPC) + approval endpoint, never on every interface (the approval
+  # endpoint has no login). The middleware listens on GATE_ADDR, where the OpenShell gateway calls it; the approval
+  # endpoint listens on loopback like the registry, because sandboxes reach both only through OpenShell's proxy.
+  local addr; addr="$(gate_addr)"; [ -n "$addr" ] || die "set GATE_ADDR (no docker0 address found)"
   [ -d "$REPO/gate/node_modules" ] || (cd "$REPO/gate" && npm ci --no-audit --no-fund >/dev/null)
   if alive "$STATE_DIR/gate.pid" digest-gate.mjs; then say "gate: already running (pid $(cat "$STATE_DIR/gate.pid"))"
   else
-    port_free $APPROVE_PORT && port_free $GRPC_PORT || die "port $APPROVE_PORT or $GRPC_PORT is already taken by something up.sh did not start"
+    port_free $APPROVE_PORT && port_free $GRPC_PORT "$addr" || die "127.0.0.1:$APPROVE_PORT or $addr:$GRPC_PORT is already taken by something up.sh did not start"
     # exec: the recorded PID is the node process itself, and no wrapper shell holds our stdout.
-    (cd "$REPO/gate" && exec env GATE_GRPC_BIND="0.0.0.0:$GRPC_PORT" GATE_HTTP_PORT=$APPROVE_PORT \
+    (cd "$REPO/gate" && exec env GATE_GRPC_BIND="$addr:$GRPC_PORT" GATE_HTTP_HOST=127.0.0.1 GATE_HTTP_PORT=$APPROVE_PORT \
+      GATE_APPROVE_KEY_FILE="$STATE_DIR/approve.key" \
       nohup node digest-gate.mjs) >>"$STATE_DIR/gate.out" 2>&1 </dev/null &
     echo $! >"$STATE_DIR/gate.pid"
-    wait_port $APPROVE_PORT && wait_port $GRPC_PORT && alive "$STATE_DIR/gate.pid" digest-gate.mjs \
+    wait_port $APPROVE_PORT && wait_port $GRPC_PORT "$addr" && alive "$STATE_DIR/gate.pid" digest-gate.mjs \
       || die "gate did not start (see $STATE_DIR/gate.out)"
-    say "gate: middleware :$GRPC_PORT, approvals :$APPROVE_PORT (pid $(cat "$STATE_DIR/gate.pid"))"
+    say "gate: middleware $addr:$GRPC_PORT, approvals 127.0.0.1:$APPROVE_PORT (pid $(cat "$STATE_DIR/gate.pid"))"
   fi
 
   # 3. The gateway must know the gate. It reads this at start, so a new entry needs a gateway restart.
-  local addr; addr="$(gate_addr)"; [ -n "$addr" ] || die "set GATE_ADDR (no docker0 address found)"
   if grep -q 'name = "fifth-eye-digest-gate"' "$GATEWAY_TOML" 2>/dev/null; then
     say "gateway: knows the gate ($GATEWAY_TOML)"
   else
@@ -96,6 +155,12 @@ EOF
     say "gateway: gate added to $GATEWAY_TOML. RESTART the OpenShell gateway now; it loads middleware only at start."
   fi
   openshell status >/dev/null 2>&1 && say "gateway: reachable" || say "gateway: NOT reachable (openshell status)"
+  # Reachable is not wired in: 'openshell gateway info' lists the middleware the running gateway actually loaded.
+  if openshell gateway info 2>/dev/null | grep -q 'fifth-eye-digest-gate (supervisor-middleware)'; then
+    say "gateway: gate loaded (openshell gateway info)"
+  else
+    say "gateway: gate NOT loaded yet: restart the OpenShell gateway (with the gate running), then ./up.sh start again"
+  fi
 
   # 4. The agents' sandbox image: Node for npm, python3 because OpenClaw's file-write tool runs python3 inside
   #    the sandbox (without it every edit fails with 'python3: not found'), curl for the Reviewer's approval.
@@ -134,7 +199,8 @@ status() {
   alive "$STATE_DIR/verdaccio.pid" verdaccio && say "registry: running (pid $(cat "$STATE_DIR/verdaccio.pid"))" || say "registry: stopped"
   alive "$STATE_DIR/gate.pid" digest-gate.mjs && say "gate: running (pid $(cat "$STATE_DIR/gate.pid"))" || say "gate: stopped"
   [ -s "$GATE_BAKED" ] && say "baked: $(wc -l <"$GATE_BAKED") tarball(s), last: $(tail -1 "$GATE_BAKED")"
-  [ -s "$GATE_LOG" ] && { say "gate log (last 5 decisions):"; grep -E ' (ACCEPT|REJECT|APPROVE) ' "$GATE_LOG" | tail -5 | sed 's/^/  /'; }
+  # No decision lines yet is a normal state: grep's no-match must not fail status under pipefail (Astra P2).
+  [ -s "$GATE_LOG" ] && { say "gate log (last 5 decisions):"; { grep -E ' (ACCEPT|REJECT|APPROVE) ' "$GATE_LOG" || true; } | tail -5 | sed 's/^/  /'; }
   return 0
 }
 

@@ -1,0 +1,14 @@
+# OpenShell policy for the throwaway sandbox where gate/bake-reviewer.sh runs the Builder's tests.
+# The Builder's code runs here and nowhere near a key: no network at all (no network_policies, so
+# OpenShell's proxy allows nothing), no approval endpoint, no registry. The sandbox is deleted after
+# the run; only its output and exit code leave it, baked read-only into the Reviewer's image.
+version: 1
+filesystem_policy:
+  include_workdir: false
+  read_only: [/usr, /lib, /lib64, /etc, /bin, /sbin, /opt]
+  read_write: [/tmp, /dev/null, /sandbox]
+process:
+  run_as_user: "1000"
+  run_as_group: "1000"
+landlock:
+  compatibility: hard_requirement

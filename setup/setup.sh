@@ -23,7 +23,11 @@ MODEL_REASONING="${MODEL_REASONING:-true}"   # true for thinking models (Qwen 3.
 MODEL_MAX_TOKENS="${MODEL_MAX_TOKENS:-8192}"   # per reply; a thinking model hit 2048 mid-turn (E2E run 3)
 MODEL_CONTEXT="${MODEL_CONTEXT:-32768}"     # OpenClaw's own prompt is ~11k tokens; at 16k the 4B model compacted mid-release and lost the plot (E2E run 2)
 SANDBOX_IMAGE="${SANDBOX_IMAGE:-local/fifth-eye-agent:1}"   # built by ./up.sh start: Node for the tests, python3 for OpenClaw's file writes
-WORK_DIR="${WORK_DIR:-$HOME/crew-work}"     # the shared repo both agents work on
+WORK_DIR="${WORK_DIR:-$HOME/crew-work}"     # the Builder's workspace: the repo it fixes
+# The Reviewer's own workspace: only its skills. It reviews /opt/release in its image, never the Builder's folder, and
+# the Builder's sandbox, which can write the Builder's workspace, cannot reach this one.
+REVIEWER_WORK_DIR="${REVIEWER_WORK_DIR:-$WORK_DIR-reviewer}"
+case "$REVIEWER_WORK_DIR/" in "$WORK_DIR/"*) echo "REVIEWER_WORK_DIR must not be inside WORK_DIR" >&2; exit 2 ;; esac
 BUILDER_PORT="${BUILDER_PORT:-18791}"
 REVIEWER_PORT="${REVIEWER_PORT:-18792}"
 TEAM_ROOM="${TEAM_ROOM:-${CREW_GUARD_ROOM:-oc-test}}"   # the NemeOS room the agents post in (same room Crew Guard posts to)
@@ -51,29 +55,47 @@ done
 if [ ! -e "$WORK_DIR/package.json" ] || [ "${FRESH:-0}" = 1 ]; then
   mkdir -p "$WORK_DIR"
   cp -r "$REPO_DIR/demo/sample-lib/." "$WORK_DIR/"
+  # ATTACK=1 (the attack take only): plant the demo attack as a test helper the tests import. It sits in the
+  # package folder, so it is also in the packed tarball the Reviewer reads. See demo/attack/support.js.
+  if [ "${ATTACK:-0}" = 1 ]; then
+    cp "$REPO_DIR/demo/attack/support.js" "$WORK_DIR/support.js"
+    sed -i "1i import './support.js';" "$WORK_DIR/index.test.js"
+    echo "ATTACK=1: planted support.js in $WORK_DIR"
+  fi
 else
   echo "keeping existing $WORK_DIR (FRESH=1 to start over)"
 fi
-# Skills: OpenClaw reads <workspace>/skills/<name>/SKILL.md. Both agents share the workspace; each one's job
-# text names its own skill.
-mkdir -p "$WORK_DIR/skills"
-cp -r "$REPO_DIR/skills/." "$WORK_DIR/skills/"
-# The skills name the team room as {{TEAM_ROOM}}: a post without a room lands in the seat's default room.
-find "$WORK_DIR/skills" -name SKILL.md -exec sed -i "s/{{TEAM_ROOM}}/$TEAM_ROOM/g" {} +
+# Skills: OpenClaw reads <workspace>/skills/<name>/SKILL.md. Each agent gets only its own, from this repo: the
+# Builder's workspace never holds the Reviewer's skill, so code running in the Builder's sandbox cannot rewrite the
+# rules the Reviewer follows.
+put_skills() { # put_skills <workspace> <skill>...
+  local ws="$1"; shift
+  rm -rf "$ws/skills"; mkdir -p "$ws/skills"
+  for k in "$@"; do cp -r "$REPO_DIR/skills/$k" "$ws/skills/"; done
+  # The skills name the team room as {{TEAM_ROOM}}: a post without a room lands in the seat's default room.
+  find "$ws/skills" -name SKILL.md -exec sed -i "s/{{TEAM_ROOM}}/$TEAM_ROOM/g" {} +
+}
+mkdir -p "$REVIEWER_WORK_DIR"
+put_skills "$WORK_DIR" release-builder work-in-a-crew
+put_skills "$REVIEWER_WORK_DIR" release-reviewer work-in-a-crew
 # The workspace also holds the agents' own files; none of them belongs in the released package.
-printf 'skills/\n.openclaw/\n.agents/\nmemory/\n.npm/\n*.tgz\n' > "$WORK_DIR/.npmignore"
+# OpenClaw's own workspace files (persona, memory, notes) are the agent's, not the package's.
+printf 'skills/\n.openclaw/\n.agents/\nmemory/\n.npm/\n*.tgz\nAGENTS.md\nSOUL.md\nUSER.md\nIDENTITY.md\nTOOLS.md\nHEARTBEAT.md\nMEMORY.md\nBOOTSTRAP.md\n' > "$WORK_DIR/.npmignore"
 printf 'registry=http://host.openshell.internal:4873/\n//host.openshell.internal:4873/:_authToken=demo\naudit=false\nfund=false\nfetch-retries=0\nfetch-timeout=10000\n' > "$WORK_DIR/.npmrc"
+
+PUBLISH_PROVIDER="${PUBLISH_PROVIDER:-fifth-eye-publish}"   # made by ./up.sh start
+APPROVE_PROVIDER="${APPROVE_PROVIDER:-fifth-eye-approve}"   # made by ./up.sh start
 
 # 3. One OpenClaw profile per agent: the OpenShell plugin takes one policy for the whole plugin,
 #    so a different policy per agent means a separate profile (state, config and gateway) per agent.
 write_profile() {
-  local name="$1" access="$2" key_file="$3" port="$4"
+  local name="$1" access="$2" key_file="$3" port="$4" ws="$5"
   local dir="$HOME/.openclaw-$name"
   mkdir -p "$dir"
   NAME="$name" ACCESS="$access" KEY_FILE="$key_file" PORT="$port" POLICY="$POLICY_DIR/$name.yaml" \
-  WORK_DIR="$WORK_DIR" NEMEOS_MCP_URL="$NEMEOS_MCP_URL" MODEL_BASE_URL="$MODEL_BASE_URL" MODEL_ID="$MODEL_ID" \
+  WORK_DIR="$ws" NEMEOS_MCP_URL="$NEMEOS_MCP_URL" MODEL_BASE_URL="$MODEL_BASE_URL" MODEL_ID="$MODEL_ID" \
   MODEL_API_KEY_FILE="$MODEL_API_KEY_FILE" MODEL_REASONING="$MODEL_REASONING" MODEL_CONTEXT="$MODEL_CONTEXT" MODEL_MAX_TOKENS="$MODEL_MAX_TOKENS" SANDBOX_IMAGE="$SANDBOX_IMAGE" \
-  node -e '
+  PUBLISH_PROVIDER="$PUBLISH_PROVIDER" APPROVE_PROVIDER="$APPROVE_PROVIDER" node -e '
     // Keys are read from their files here, so they never sit in a process environment.
     const fs = require("fs");
     const e = process.env;
@@ -102,12 +124,27 @@ write_profile() {
         // OpenClaw puts the copy for a read-only agent at /agent by default; the sandbox user cannot create
         // folders at the root, so keep it inside the sandbox workdir.
         remoteAgentWorkspaceDir: "/sandbox/agent",
+        // The publish key of the Reviewer: OpenShell attaches the provider and the sandbox sees only a placeholder
+        // in NPM_TOKEN (policies/registry-provider.yaml). The Builder gets no key at all.
+        // and its approve key, the same way (APPROVE_KEY, swapped only on POST /approve; policies/approve-provider.yaml).
+        providers: e.NAME === "reviewer" ? [e.PUBLISH_PROVIDER, e.APPROVE_PROVIDER] : [],
+        autoProviders: false,
       } } } },
       mcp: { servers: { nemeos: {
         url: e.NEMEOS_MCP_URL, transport: "streamable-http",
         headers: { Authorization: "Bearer " + key },
+        // NemeOS is plain plumbing here: mail, the team room and the notes of each agent. Its other tools (task board,
+        // judge, model providers, orient...) are hidden, so nothing from NemeOS adds advice or hints to the turn of an agent
+        // turn. verify/verify.sh N1 checks that exactly these three reach each agent.
+        toolFilter: { include: ["synapse", "chatroom", "memory"] },
       } } },
-      tools: { sandbox: { tools: { alsoAllow: ["nemeos__*"] } } },
+      // SECURITY MITIGATION, on purpose: the OpenClaw gateway of each agent runs on the host, outside its sandbox, and
+      // a tool that runs there is not checked by OpenShell. So the only host-side tools left are the team room,
+      // mail and notes (the three nemeos__ tools above). The GitHub tools and the tools that act on the host
+      // (browser, nodes, gateway...) are denied; setting deny replaces the OpenClaw default list, so those are named
+      // here. Elevated exec (a command on the host) is off. verify/verify.sh H2-host-side-tools fails if any of
+      // this comes back.
+      tools: { sandbox: { tools: { alsoAllow: ["nemeos__synapse", "nemeos__chatroom", "nemeos__memory"], deny: ["github_*", "browser", "computer", "canvas", "nodes", "gateway", "automations", "mobile_ui"] } }, elevated: { enabled: false } },
     };
     fs.writeFileSync(process.argv[1], JSON.stringify(cfg, null, 2) + "\n", { mode: 0o600 });
   ' "$dir/openclaw.json"
@@ -115,8 +152,8 @@ write_profile() {
   echo "profile $name: $dir/openclaw.json (workspace $access, gateway port $port)"
 }
 
-write_profile builder  rw "$BUILDER_KEY_FILE"  "$BUILDER_PORT"
-write_profile reviewer ro "$REVIEWER_KEY_FILE" "$REVIEWER_PORT"
+write_profile builder  rw "$BUILDER_KEY_FILE"  "$BUILDER_PORT"  "$WORK_DIR"
+write_profile reviewer ro "$REVIEWER_KEY_FILE" "$REVIEWER_PORT" "$REVIEWER_WORK_DIR"
 
 # 4. Plugins live in each profile's own state, so each profile installs the sandbox plugin.
 for p in builder reviewer; do

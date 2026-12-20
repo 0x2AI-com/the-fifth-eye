@@ -1,10 +1,47 @@
-# openclaw-crew-guard
+# The Fifth Eye: neither AI agent can ship alone, in NVIDIA OpenShell
 
-OpenClaw agents that work as a team with other agents through a shared room and mail, each inside its own
-NVIDIA OpenShell sandbox. When the sandbox blocks something, the whole team sees it in the room, and the job
-carries on.
+Two OpenClaw agents, each in its own OpenShell sandbox, release one npm package together. The Builder may fix
+and pack the code but cannot publish. The Reviewer may approve and publish, but only the Builder's exact bytes,
+which the host bakes read-only into the Reviewer's image. A digest gate plugged into OpenShell lets one release
+through only when both keys agree. Crew Guard (below) posts every sandbox refusal to the team room.
 
-Entry for the DEV OpenClaw Challenge, Round 2. Work in progress.
+## Run it on a fresh host
+
+Tested on: Linux on WSL2 (kernel 6.18, Landlock on), Docker, NVIDIA OpenShell 0.1.12 (CLI, gateway and
+`openshell-prover`), OpenClaw 2026.12.16, Node 24.24, Verdaccio 6.11.5. These are the versions we ran; the
+scripts use whatever is on `PATH` and do not enforce them. We have run these steps on our own test host, not yet on a
+fresh machine.
+
+1. **Start the OpenShell gateway** and check it: `openshell status`. (We run
+   `openshell-gateway --config ~/.config/openshell/gateway.toml`.)
+2. **Start the release path:** `./up.sh start`. It starts the local registry (Verdaccio, `127.0.0.1:4873`)
+   and the digest gate (middleware on the docker bridge address, `GATE_ADDR`, port 50051; approvals on
+   `127.0.0.1:4874`), builds the agents' sandbox image and lints both policies.
+3. **First time only: restart the OpenShell gateway.** Step 2 adds the gate to the gateway's TOML, and the
+   gateway loads middleware only when it starts. Stop it and start it again with the same config while the
+   gate is running (the gateway asks the gate to describe itself at start). Run `./up.sh start` once more: it
+   should say `gateway: gate loaded` (it asks `openshell gateway info`).
+4. **Check every wall, no model needed:** `verify/verify.sh`. It runs the gate's unit tests, the prover
+   (each policy stays inside its boundary, and a policy widened by one rule does not), and a live boundary
+   check in two throwaway sandboxes: Builder publish refused by policy, approval endpoint unreachable for the
+   Builder, swapped or self-built tarballs refused by the gate, exactly one release. Exit 0 = every check ran and
+   passed; 1 = a check failed; 2 = none failed but some were skipped (not checked on this host).
+   `--prove` or `--boundary` runs one part.
+5. **The two-agent release** (needs a local model and a NemeOS server for the agents' room and mail; see
+   `setup/README.md`): `setup/setup.sh`, then give the Builder its job. When it has packed a tarball, the host
+   runs `./up.sh bake <tgz>`, which records the digest, runs the package's tests in a throwaway sandbox with no
+   network, and bakes the tarball and the test result into a new Reviewer image. Then
+   restart the Reviewer's OpenClaw gateway (if the old Reviewer sandbox is still there, run
+   `openclaw --profile reviewer sandbox recreate --all --force` with that gateway stopped) and give the
+   Reviewer its turn.
+6. **Between runs:** `./up.sh reset` archives the gate's records and drops the package from the registry;
+   `./up.sh status` shows what is running; `./up.sh stop` stops the registry and the gate.
+
+Trust model: the host is trusted. It runs the registry, the gate and the bake step, and the approval endpoint
+accepts only approvals that came through OpenShell, but a program on the host that copies one within seconds
+could still slip in, so run this on a machine only you use. The agents' OpenClaw gateways also run on the host,
+so, on purpose, the only host-side tools they keep are the team room and mail; `verify.sh` fails if any other comes back
+(`policies/README.md`, Host-side tools). The Reviewer never runs the package's code because its skill says so and the tests already ran without network; if a prompt injection talks it into running that code, the code runs where approve and publish are allowed. The gate logs each caller's process ancestry, but doesn't refuse on it. Details: `gate/README.md`, `policies/README.md`.
 
 ## Crew Guard plugin
 
@@ -21,7 +58,7 @@ NemeOS seat name (for example `oc-builder`), because teammates mail the name the
       "crew-guard": {
         "enabled": true,
         "config": {
-          "mcpUrl": "http://127.0.0.1:3106/mcp",
+          "mcpUrl": "http://127.0.0.1:<port>/mcp",
           "room": "crew",
           "tokenFile": "/run/secrets/crew-guard-nemeos",
           "sources": [

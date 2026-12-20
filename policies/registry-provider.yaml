@@ -1,0 +1,22 @@
+# The Reviewer's publish key. Inside the Reviewer's sandbox NPM_TOKEN is only a placeholder; the OpenShell proxy
+# swaps in the real token only on node's PUT /sample-lib to the local registry. Sent anywhere else, OpenShell
+# answers 403 credential_endpoint_mismatch; copied out of the sandbox, the registry answers 401.
+id: fifth-eye-registry
+display_name: Local registry (sample-lib publish only)
+credentials:
+  - name: npm_token
+    env_vars: [NPM_TOKEN]
+    required: true
+    auth_style: bearer
+    header_name: Authorization
+discovery:
+  credentials: [npm_token]
+endpoints:
+  - host: host.openshell.internal
+    port: 4873
+    path: /sample-lib
+    protocol: rest
+    enforcement: enforce
+    rules:
+      - allow: { method: PUT, path: /sample-lib }
+binaries: [/usr/local/bin/node]

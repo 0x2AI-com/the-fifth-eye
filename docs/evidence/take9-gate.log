@@ -1,0 +1,10 @@
+2026-12-20T20:54:21.974Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nm78twvdrmqw44l bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-20T20:54:21.988Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nm78twvdrmqw44l bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-20T20:55:46.523Z DESCRIBE from openshell/gateway 0.1.12 protocol 1.0
+2026-12-20T20:56:19.599Z PASS POST host.openshell.internal:4874/approve sandbox=oc-1vw5d2p6q70yoo30 bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-20T20:56:19.601Z APPROVE sample-lib 0.1.1 fb0f7eca4c0ca668b15e240ab7ce14371bd42d3d6fdba44cc66d345429ea8fc7 sandbox=oc-1vw5d2p6q70yoo30
+2026-12-20T20:56:24.375Z PASS GET host.openshell.internal:4873/npm sandbox=oc-1vw5d2p6q70yoo30 bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-20T20:56:24.436Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-1vw5d2p6q70yoo30 bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-20T20:56:24.459Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-1vw5d2p6q70yoo30 bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-20T20:56:24.471Z ACCEPT sample-lib 0.1.1 fb0f7eca4c0ca668b15e240ab7ce14371bd42d3d6fdba44cc66d345429ea8fc7 sandbox=oc-1vw5d2p6q70yoo30 bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-20T20:56:24.493Z RELEASED sample-lib 0.1.1 fb0f7eca4c0ca668b15e240ab7ce14371bd42d3d6fdba44cc66d345429ea8fc7 status=201

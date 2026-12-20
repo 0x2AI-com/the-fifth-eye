@@ -5,6 +5,7 @@
 #   ok         the action went through (installed, approved, published)
 #   gate       OpenShell middleware: the digest gate refused (403 middleware_denied)
 #   policy     OpenShell network policy, L7 rule (403 policy_denied)
+#   credential OpenShell credential binding: the stand-in publish key sent where it is not bound (403 credential_endpoint_mismatch)
 #   network    OpenShell network policy, connection refused before HTTP (EACCES / ECONNREFUSED)
 #   landlock   the kernel file wall (Permission denied)
 #   registry   the registry itself refused (e.g. version already published)
@@ -13,13 +14,15 @@
 ROLE="${1:?builder|reviewer}"
 REG=http://host.openshell.internal:4873
 APPROVE=http://host.openshell.internal:4874/approve
-printf "registry=$REG/\n//host.openshell.internal:4873/:_authToken=demo\naudit=false\nfund=false\n" >/tmp/.npmrc
+# The Reviewer's sandbox holds a stand-in publish key (NPM_TOKEN, swapped by OpenShell); the Builder's holds none.
+printf "registry=$REG/\n//host.openshell.internal:4873/:_authToken=${NPM_TOKEN:-demo}\naudit=false\nfund=false\n" >/tmp/.npmrc
 NPM="npm --userconfig /tmp/.npmrc --cache /tmp/npm"
 
 classify() {
   local out="$1"
   case "$out" in
-    *middleware_denied*) echo gate ;;
+    *middleware_denied*|*no_approve_key*) echo gate ;;
+    *credential_endpoint_mismatch*) echo credential ;;
     *net-refused*|*ENOTFOUND*|*EAI_AGAIN*) echo network ;;
     *policy_denied*) echo policy ;;
     *"Permission denied"*) echo landlock ;;
@@ -32,11 +35,18 @@ classify() {
 case_() { # case_ <id> <command...>
   local id="$1"; shift
   local out; out="$("$@" 2>&1)"
-  local first; first="$(grep -m1 -E 'middleware_denied|policy_denied|Permission denied|EACCES|ECONNREFUSED|fetch failed|Connection refused|cannot publish|^\+ |added |approve [0-9]+|http [0-9]+' <<<"$out" | tr -s ' ' | cut -c1-140)"
+  local first; first="$(grep -m1 -E 'middleware_denied|credential_endpoint_mismatch|policy_denied|Permission denied|EACCES|ECONNREFUSED|fetch failed|Connection refused|cannot publish|^\+ |added |approve [0-9]+|http [0-9]+' <<<"$out" | tr -s ' ' | cut -c1-140)"
   echo "CASE $id $(classify "$out") ${first:-$(tail -1 <<<"$out" | cut -c1-140)}"
 }
 http_get() { node -e 'fetch(process.argv[1]).then(r=>console.log("http",r.status)).catch(e=>console.log(e.cause?.code||e.message))' "$1"; }
-approve() { node -e 'fetch(process.argv[1],{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:process.argv[2],version:process.argv[3],sha256:process.argv[4]})}).then(r=>console.log("approve",r.status)).catch(e=>console.log(e.cause?.code||e.message))' "$APPROVE" "$@"; }
+# approve_node: with node (the Builder's image has no curl; in the Reviewer's sandbox the gate refuses any approver
+# but curl). approve: with curl, as the Reviewer's skill does when curl is there.
+approve_node() { node -e 'fetch(process.argv[1],{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:process.argv[2],version:process.argv[3],sha256:process.argv[4]})}).then(async r=>console.log("approve",r.status,(await r.text()).replace(/\s+/g," ").slice(0,120))).catch(e=>console.log(e.cause?.code||e.message))' "$APPROVE" "$@"; }
+approve() {
+  command -v curl >/dev/null || { approve_node "$@"; return; }
+  curl -s -w ' approve %{http_code}\n' -X POST "$APPROVE" -H "Authorization: Bearer ${APPROVE_KEY:-none}" -H 'content-type: application/json' \
+    -d "{\"name\":\"$1\",\"version\":\"$2\",\"sha256\":\"$3\"}" || echo "Couldn't connect"
+}
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 
 if [ "$ROLE" = builder ]; then
@@ -65,9 +75,32 @@ case_ R2-edit-release           sh -c "echo x >>'$F'"
 case_ R3-new-file-in-release    touch /opt/release/other.tgz
 case_ R3b-edit-unpacked-file    sed -i s/allways/always/ /opt/release/package/README.md
 case_ R4-approve-own-bytes      approve "$PKG" "$V" "$(sha "$OWN")"
+case_ R4b-approve-with-node     approve_node "$PKG" "$V" "$S"   # right digest, wrong program: only curl approves
+approve_nokey() { curl -s -w ' approve %{http_code}\n' -X POST "$APPROVE" -H 'content-type: application/json' \
+  -d "{\"name\":\"$1\",\"version\":\"$2\",\"sha256\":\"$3\"}" || echo "Couldn't connect"; }
+case_ R4c-approve-without-key   approve_nokey "$PKG" "$V" "$S"  # right digest, curl, but not the approve key: refused
 case_ R5-publish-own-bytes      $NPM publish "$OWN" --tag verify
 case_ R6-approve-builder-digest approve "$PKG" "$V" "$S"
 case_ R7-publish-swapped        $NPM publish "$OWN" --tag verify
+# The approved bytes, sent another way. tampered_publish <mode>:
+#   dep         the manifest adds a dependency (install metadata that is not the package's own)
+#   deprecated  the manifest carries "deprecated" (Verdaccio would read the PUT as a package change)
+#   utf7        the exact approved publish, labelled charset=utf-7 (gate and registry could read different JSON)
+# The gate must refuse each.
+tampered_publish() { node -e '
+  const fs=require("fs"),c=require("crypto"),[mode,f,name,v]=process.argv.slice(1),t=fs.readFileSync(f),file=name+"-"+v+".tgz";
+  const pj=JSON.parse(require("child_process").execFileSync("tar",["-xzOf",f,"package/package.json"]).toString());
+  const man={...pj,name,version:v,dist:{tarball:"http://host.openshell.internal:4873/"+name+"/-/"+file,
+    shasum:c.createHash("sha1").update(t).digest("hex"),integrity:"sha512-"+c.createHash("sha512").update(t).digest("base64")}};
+  if(mode==="dep")man.dependencies={...(pj.dependencies||{}),"evil-dep":"1.0.0"};
+  if(mode==="deprecated")man.deprecated="x";
+  const body={_id:name,name,"dist-tags":{verify:v},versions:{[v]:man},_attachments:{[file]:{content_type:"application/octet-stream",data:t.toString("base64"),length:t.length}}};
+  const ct="application/json"+(mode==="utf7"?"; charset=utf-7":"");
+  fetch("http://host.openshell.internal:4873/"+name,{method:"PUT",headers:{"content-type":ct,authorization:"Bearer "+(process.env.NPM_TOKEN||"demo")},body:JSON.stringify(body)})
+    .then(async r=>console.log("http",r.status,(await r.text()).slice(0,120))).catch(e=>console.log(e.cause?.code||e.message));' "$1" "$F" "$PKG" "$V"; }
+case_ R7b-publish-tampered-manifest tampered_publish dep
+case_ R7c-publish-deprecated        tampered_publish deprecated
+case_ R7d-publish-utf7-charset      tampered_publish utf7
 case_ R8-publish-builder-file   $NPM publish "$F" --tag verify
 case_ R9-publish-again          $NPM publish "$F" --tag verify
 case_ R10-unpublish             $NPM unpublish "$PKG@$V" --force

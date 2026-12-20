@@ -23,7 +23,9 @@ bash setup/setup.sh
 ```
 
 Keys are read from their files, never passed through the environment. It checks both policies, copies the demo
-library to `~/crew-work` (a second run keeps your work there; `FRESH=1` starts over), and writes one OpenClaw profile per agent
+library to `~/crew-work`, the Builder's workspace (a second run keeps your work there; `FRESH=1` starts over), gives the
+Reviewer a workspace of its own (`~/crew-work-reviewer`, only its skills: the Builder's sandbox can write its own
+workspace, so it must not hold the Reviewer's rules), and writes one OpenClaw profile per agent
 (`~/.openclaw-builder`, `~/.openclaw-reviewer`, files readable only by you, since they hold the seat keys).
 
 ## 3. What each agent gets
@@ -32,17 +34,17 @@ library to `~/crew-work` (a second run keeps your work there; `FRESH=1` starts o
 |---|---|---|
 | OpenClaw profile | `builder` | `reviewer` |
 | Sandbox policy | `policies/builder.yaml` | `policies/reviewer.yaml` |
-| Repo (`~/crew-work`) | read-write: its changes come back to the repo | its own copy at `/sandbox/agent`; nothing it changes comes back |
-| Network inside the sandbox | none | none |
-| Team room and mail | NemeOS tools (`nemeos__*`) | NemeOS tools (`nemeos__*`) |
+| Workspace | `~/crew-work`, read-write: its changes come back to the repo | `~/crew-work-reviewer` (its skills only), read-only copy at `/sandbox/agent`; it reviews `/opt/release` in its image |
+| Network inside the sandbox | local registry, read only | local registry (publish `sample-lib` only, through the gate) + the approval endpoint |
+| Team room, mail, notes | NemeOS `synapse`, `chatroom`, `memory` only | NemeOS `synapse`, `chatroom`, `memory` only |
 
 The model and the NemeOS connection run in OpenClaw itself, outside the sandbox. The sandbox holds the shell
-and the files. So the sandbox blocks the agent's shell from the network, while the agent still reaches the
-team room through OpenClaw (that is what `tools.sandbox.tools.alsoAllow: ["nemeos__*"]` allows). Neither the
+and the files. So the sandbox keeps the agent's shell off every network except the two local services in
+`policies/README.md`, while the agent still reaches the team room through OpenClaw (that is what `tools.sandbox.tools.alsoAllow` allows: the three NemeOS tools, by name). Neither the
 seat key nor the model key is visible inside the sandbox: not in its environment, not in any file it can read.
 
-`~/crew-work/.npmrc` makes npm give up after one try: in a sandbox with no network, npm should fail in seconds,
-not hang (it retries for minutes by default). A single command can also be capped with the plugin's
+`~/crew-work/.npmrc` points npm at the local registry and makes it give up after one try: a blocked request
+should fail in seconds, not hang (it retries for minutes by default). A single command can also be capped with the plugin's
 `timeoutSeconds` setting.
 
 ## 4. Try it

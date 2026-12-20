@@ -28,7 +28,7 @@ network_policies:
         enforcement: enforce
         rules:
           - allow: { method: GET, path: "/**" }
-          - allow: { method: PUT, path: /q-baked-pkg-19dec }
+          - allow: { method: PUT, path: /demo-baked-pkg }
       - host: host.openshell.internal
         port: 4874
         protocol: rest
@@ -37,3 +37,4 @@ network_policies:
           - allow: { method: POST, path: /approve }
     binaries:
       - path: /usr/local/bin/node
+      - path: /usr/bin/curl     # approvals: this test and the Reviewer's skill approve with curl
