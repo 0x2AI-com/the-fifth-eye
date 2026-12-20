@@ -1,6 +1,6 @@
-# OpenShell policy for the "builder" agent (OpenClaw profile: builder).
-# Hands only: OpenClaw runs the model and the NemeOS (team room) connection
-# outside the sandbox, so the sandbox itself needs no network at all.
+# OpenShell policy for the "builder" agent (OpenClaw profile: builder). The first key.
+# It may change the code and install packages from the local registry. It may not
+# publish, and it cannot reach the approval endpoint at all.
 version: 1
 filesystem_policy:
   include_workdir: true          # the agent's workspace (the repo it fixes): read-write
@@ -9,7 +9,26 @@ filesystem_policy:
 process:
   run_as_user: "1000"            # must be a string
   run_as_group: "1000"
-# No network_policies: every outbound connection is denied and logged.
-# Refuse to start without Landlock (the kernel file walls) rather than run without them.
 landlock:
-  compatibility: hard_requirement
+  compatibility: hard_requirement   # refuse to start without the kernel file walls
+network_middlewares:
+  fifth-eye:
+    name: Fifth Eye digest gate
+    middleware: fifth-eye-digest-gate   # gate/: lets reads through, releases only approved tarballs
+    order: 10
+    config: {}
+    on_error: fail_closed
+    endpoints:
+      include: [host.openshell.internal]
+network_policies:
+  registry-read:
+    name: local npm registry, read only
+    endpoints:
+      - host: host.openshell.internal
+        port: 4873
+        protocol: rest
+        enforcement: enforce     # without it the rules only audit (OpenShell 0.1.12)
+        access: read-only        # GET/HEAD; a publish (PUT) is refused by OpenShell
+    binaries:
+      - path: /usr/local/bin/node   # npm runs as node
+# Nothing else: every other connection, including the approval endpoint on :4874, is denied and logged.

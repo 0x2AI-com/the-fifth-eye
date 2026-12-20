@@ -1,0 +1,39 @@
+version: 1
+filesystem_policy:
+  include_workdir: false
+  read_only: [/usr, /lib, /lib64, /etc, /bin, /sbin, /opt]
+  read_write: [/tmp, /dev/null, /sandbox]
+process:
+  run_as_user: "1000"
+  run_as_group: "1000"
+landlock:
+  compatibility: hard_requirement
+network_middlewares:
+  fifth-eye:
+    name: Fifth Eye digest gate
+    middleware: fifth-eye-digest-gate
+    order: 10
+    config: {}
+    on_error: fail_closed
+    endpoints:
+      include:
+        - host.openshell.internal
+network_policies:
+  registry:
+    name: local registry, publish one package
+    endpoints:
+      - host: host.openshell.internal
+        port: 4873
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: { method: GET, path: "/**" }
+          - allow: { method: PUT, path: /q-baked-pkg-19dec }
+      - host: host.openshell.internal
+        port: 4874
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: { method: POST, path: /approve }
+    binaries:
+      - path: /usr/local/bin/node

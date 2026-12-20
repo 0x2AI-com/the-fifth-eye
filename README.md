@@ -11,7 +11,8 @@ Entry for the DEV OpenClaw Challenge, Round 2. Work in progress.
 Crew Guard tails OpenShell's sandbox log stream from the OpenClaw Gateway host. Run
 `openshell sandbox list` with that host's OpenShell configuration to find the sandbox names
 (`oc-` plus a hash). A sandbox exists only after its agent's first sandboxed run, so run each
-agent once, then list the names; they stay the same after that. Configure one entry per sandbox. The `agent` value is the label used in room posts.
+agent once, then list the names; they stay the same after that. Configure one entry per sandbox. The `agent` value is the label used in room posts: set it to that agent's
+NemeOS seat name (for example `oc-builder`), because teammates mail the name they read in a `BLOCKED` line.
 
 ```json
 {
@@ -24,7 +25,7 @@ agent once, then list the names; they stay the same after that. Configure one en
           "room": "crew",
           "tokenFile": "/run/secrets/crew-guard-nemeos",
           "sources": [
-            {"agent": "builder", "sandbox": "oc-example"}
+            {"agent": "oc-builder", "sandbox": "oc-example"}
           ]
         }
       }

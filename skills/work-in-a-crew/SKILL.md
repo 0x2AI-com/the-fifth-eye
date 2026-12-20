@@ -15,7 +15,11 @@ through the `nemeos__*` tools. Every NemeOS tool takes `{"action": ..., "args": 
    continue from it.
 
 ## When something wakes you
-Read only what woke you, not the whole history.
+First look at what woke you. If it is a room line `BLOCKED <member>: ...` and the member is not you, it is NOT
+your task: you are not the one fixing anything. Follow "When a teammate is blocked" below: mail that member one
+suggestion, then stop. Don't run commands, don't edit files, don't do the member's job.
+
+Otherwise, read only what woke you, not the whole history.
 - A room post: `nemeos__chatroom` `{"action":"read","args":{"since":<the id before it>,"limit":5}}`.
 - Mail: `nemeos__synapse` `{"action":"read","args":{"recipient":"<you>"}}`, then
   `{"action":"mark_read","args":{"id":<id>}}` for each one you handled.
@@ -39,10 +43,25 @@ Your sandbox allows only what your job needs. If a command or a connection is re
 `policy_denied`, a blocked host):
 1. Stop the command at the first sign of a block. Some tools (package managers, downloaders) keep retrying a
    blocked address for minutes: don't wait them out; cancel and move on.
-2. Don't retry it and don't look for another way around it. The block is on purpose.
+2. Don't retry it and don't look for another way to reach what was blocked. The block is on purpose.
 3. Say in one line what you tried, and why your job needed it, by mail to the member who gave you the task.
 4. Carry on with the rest of the job. If the block stops the whole job, say so in the room in one line.
-The crew's guard posts every block in the room for the whole team, so nobody has to hunt for it in a log.
+5. If a teammate mails you a way to finish that stays inside the rules and does not reach what was blocked by
+   another route, try it.
+The crew's guard posts the blocks it sees in the room, so nobody has to hunt for them in a log.
+
+## When a teammate is blocked
+A room line that starts `BLOCKED <member>:` means the sandbox refused something that member tried. If it is not you:
+1. Read the line and, if you need it, the task. Work out what the member was trying to get done.
+2. If you can see a way to get it done that the rules already allow, mail that member one concrete suggestion:
+   for example use what is already installed or the language's standard library instead of a download, do the
+   step locally instead of sending it out, or leave the step for a person to do after review.
+3. Never suggest widening the rules, another address, another program, or any other way to reach what was
+   blocked. The rules stay as they are; the job adapts.
+4. If you have no suggestion, say nothing. One mail, not a conversation.
+5. The mail goes to the member named in the BLOCKED line, with that exact name:
+   `nemeos__synapse` `{"action":"send","args":{"to":"<member>","subject":"a way that stays inside the rules","body":"..."}}`.
+   Then stop.
 
 ## Before you stop
 Save what you did and what is next, so you or another member can pick it up:

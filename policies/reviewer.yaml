@@ -1,17 +1,45 @@
-# OpenShell policy for the "reviewer" agent (OpenClaw profile: reviewer).
-# Same walls as the builder. The reviewer gets its own copy of the repo to run
-# the tests in; OpenClaw's workspaceAccess "ro" means nothing it changes there
-# is synced back. (A read-only /sandbox is not an option: the workspace upload
-# then writes nothing and still reports success.)
+# OpenShell policy for the "reviewer" agent (OpenClaw profile: reviewer). The second key.
+# It may approve a digest and publish one package, and only through the digest gate.
+# It cannot change what it approves: the Builder's tarball is baked into its image under
+# /opt/release (up.sh), and /opt is read-only here, enforced by Landlock.
+# include_workdir is false on purpose: with it, a read_only folder inside the workspace
+# does not hold (Landlock grants the union). /sandbox stays writable for OpenClaw's own files.
 version: 1
 filesystem_policy:
-  include_workdir: true
+  include_workdir: false
   read_only: [/usr, /lib, /lib64, /etc, /bin, /sbin, /opt]
-  read_write: [/tmp, /dev/null]  # shells and npm write to /dev/null
+  read_write: [/tmp, /dev/null, /sandbox]
 process:
   run_as_user: "1000"
   run_as_group: "1000"
-# No network_policies: every outbound connection is denied and logged.
-# Refuse to start without Landlock (the kernel file walls) rather than run without them.
 landlock:
   compatibility: hard_requirement
+network_middlewares:
+  fifth-eye:
+    name: Fifth Eye digest gate
+    middleware: fifth-eye-digest-gate
+    order: 10
+    config: {}
+    on_error: fail_closed
+    endpoints:
+      include: [host.openshell.internal]
+network_policies:
+  release:
+    name: approve one digest, publish one package
+    endpoints:
+      - host: host.openshell.internal
+        port: 4873
+        protocol: rest
+        enforcement: enforce     # without it the rules only audit (OpenShell 0.1.12)
+        rules:
+          - allow: { method: GET, path: "/**" }
+          - allow: { method: PUT, path: /sample-lib }    # the one package; the gate checks its bytes
+      - host: host.openshell.internal
+        port: 4874
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: { method: POST, path: /approve }
+    binaries:
+      - path: /usr/local/bin/node   # npm, and node's fetch
+      - path: /usr/bin/curl         # the skill approves with curl
