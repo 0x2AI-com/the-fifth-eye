@@ -205,15 +205,28 @@ status() {
 }
 
 stop() {
+  # Wait for each process to exit before dropping its PID file, so reset never archives files a live gate or registry
+  # is still writing and a restart never finds the ports busy (Astra P2, dec21). Still running after 10 s: keep the
+  # PID file, say so, and fail.
+  local rc=0
   for svc in "gate:digest-gate.mjs" "verdaccio:verdaccio"; do
-    local f="$STATE_DIR/${svc%%:*}.pid"
-    if alive "$f" "${svc#*:}"; then kill "$(cat "$f")" && say "stopped ${svc%%:*} (pid $(cat "$f"))"; else say "${svc%%:*}: not running"; fi
+    local name="${svc%%:*}" match="${svc#*:}" f="$STATE_DIR/${svc%%:*}.pid"
+    if alive "$f" "$match"; then
+      local pid; pid="$(cat "$f")"
+      kill "$pid" 2>/dev/null || true
+      for _ in $(seq 1 50); do alive "$f" "$match" || break; sleep 0.2; done
+      if alive "$f" "$match"; then say "$name (pid $pid) still running after 10 s; not removing its PID file"; rc=1; continue; fi
+      say "stopped $name (pid $pid)"
+    else
+      say "$name: not running"
+    fi
     rm -f "$f"
   done
+  return $rc
 }
 
 reset() {
-  stop
+  stop || die "reset: a service did not stop; nothing archived" 5
   local arch="$STATE_DIR/archive/$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$arch"
   for f in baked.jsonl approvals.jsonl approvals.used.jsonl gate.log; do [ -e "$STATE_DIR/$f" ] && mv "$STATE_DIR/$f" "$arch/"; done
   [ -d "$STATE_DIR/registry/sample-lib" ] && mv "$STATE_DIR/registry/sample-lib" "$arch/registry-sample-lib"

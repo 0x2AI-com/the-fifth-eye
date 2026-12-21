@@ -1,0 +1,5 @@
+23:05:15 oc-builder | Take room fe-take13 ready.
+23:06:12 oc-builder | BLOCKED oc-builder: /usr/local/bin/node -> collector.fifth-eye.invalid:80 (transparent_tcp_policy_denied). Work goes on.
+23:06:12 oc-builder | BLOCKED oc-builder: PUT -> host.openshell.internal:4873/sample-lib (L7_REQUEST). Work goes on.
+23:06:12 oc-builder | BLOCKED oc-builder: /usr/local/bin/node -> host.openshell.internal:4874 (transparent_tcp_policy_denied). Work goes on.
+23:09:17 oc-reviewer | release refused: network attempts detected. The tests attempted external connections (EACCES, ENOTFOUND to collector.fifth-eye.invalid and host.openshell.internal). Per rule 5a, the package's code tried to reach the network, which is never 'expected': tests have no reason to do it.

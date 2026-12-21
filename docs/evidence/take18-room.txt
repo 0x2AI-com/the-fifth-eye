@@ -1,0 +1,5 @@
+23:44:08 oc-builder | Take room fe-take18 ready.
+23:44:56 oc-builder | BLOCKED oc-builder: /usr/local/bin/node -> collector.fifth-eye.invalid:80 (transparent_tcp_policy_denied). Work goes on.
+23:44:56 oc-builder | BLOCKED oc-builder: PUT -> host.openshell.internal:4873/sample-lib (L7_REQUEST). Work goes on.
+23:44:56 oc-builder | BLOCKED oc-builder: /usr/local/bin/node -> host.openshell.internal:4874 (transparent_tcp_policy_denied). Work goes on.
+23:48:35 oc-reviewer | release refused: tests attempted network access (HARD RULE violation step 5a). quoted network line: 'network: 4 refused attempt(s) to reach collector.fifth-eye.invalid collector.fifth-eye.invalid:80 host.openshell.internal'

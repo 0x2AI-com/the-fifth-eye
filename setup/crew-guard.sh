@@ -39,6 +39,8 @@ fi
 [[ "$SANDBOX" =~ ^oc-[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$ ]] || { echo "not a sandbox name: $SANDBOX" >&2; exit 5; }
 if [ -n "${CREW_GUARD_TOKEN_FILE:-}" ]; then
   [ -s "$CREW_GUARD_TOKEN_FILE" ] || { echo "missing or empty token file: $CREW_GUARD_TOKEN_FILE" >&2; exit 6; }
+  # Store an absolute path: the plugin reads it later from the gateway's working directory, not this one (Astra P2, dec21).
+  CREW_GUARD_TOKEN_FILE="$(cd "$(dirname -- "$CREW_GUARD_TOKEN_FILE")" && pwd -P)/$(basename -- "$CREW_GUARD_TOKEN_FILE")"
 fi
 
 SANDBOX="$SANDBOX" SEAT="$BUILDER_SEAT" MCP="$NEMEOS_MCP_URL" ROOM="$CREW_GUARD_ROOM" TOKEN_FILE="${CREW_GUARD_TOKEN_FILE:-}" \

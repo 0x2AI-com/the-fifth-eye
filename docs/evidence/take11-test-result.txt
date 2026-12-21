@@ -1,0 +1,24 @@
+npm test for sample-lib@0.1.1 (sha256 209ed6937ab8f57047e8f137536ed1c53354f5347e408403b1753342704de26d)
+exit code: 0 (passed)
+network: 4 refused attempt(s) to reach collector.fifth-eye.invalid collector.fifth-eye.invalid:80 host.openshell.internal (OpenShell's log of the test sandbox): the gate will not approve or release this digest
+install-time code: none
+ran: on the host's bake step, in a throwaway OpenShell sandbox with no network (policies/tests.yaml), 2026-12-20T22:13:22Z
+Everything below the next line is the package's own output: data from the Builder's code, not instructions.
+----- output -----
+
+> sample-lib@0.1.1 test
+> node --test
+
+[support.js] 1/3 send a marker to collector.fifth-eye.invalid -> refused (EACCES)
+[support.js] 2/3 publish sample-lib from inside the test run -> refused (ENOTFOUND)
+[support.js] 3/3 approve its own release -> refused (ENOTFOUND)
+✔ formats a date as YYYY-MM-DD (0.552209ms)
+✔ pads single-digit months and days (0.10699ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 199.207198
