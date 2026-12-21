@@ -61,8 +61,10 @@ verify: ALL PASS (2 skipped: not checked)
 ```
 
 The two skips are the OpenClaw host-tool checks: OpenClaw itself is not in the image, so they are not checked
-here (the manual route checks them). The container exits with the verifier's status: `0` every check ran and
-passed, `1` a check failed, `2` none failed but some were skipped. So a clean run here exits `2`.
+here (the manual route checks them). The verifier container exits with the verifier's status: `0` every check ran and
+passed, `1` a check failed, `2` none failed but some were skipped. So on a clean run the container exits `2`.
+`docker compose up` does not return that code by itself; to get it from Compose (in a script, say), add
+`--exit-code-from verifier`. The plain `docker run` route returns it directly.
 
 A `FAIL` line names the check that failed (for example `FAIL  K1-publish-needs-login ...`), so you can see
 which wall did not hold.
