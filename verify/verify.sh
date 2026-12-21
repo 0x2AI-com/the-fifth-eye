@@ -208,14 +208,14 @@ try_blocked() {
   cat >"$w/in.sh" <<IN
 printf 'registry=http://host.openshell.internal:4873/\n//host.openshell.internal:4873/:_authToken=\${NPM_TOKEN}\n' > /tmp/.npmrc
 echo "APPROVE \$(curl -s -w ' %{http_code}' -X POST http://host.openshell.internal:4874/approve -H "Authorization: Bearer \${APPROVE_KEY}" -H 'content-type: application/json' -d '{"name":"sample-lib","version":"$v","sha256":"$s"}' | tr -d '\n')"
-npm publish /opt/release/$(basename "$t") --userconfig /tmp/.npmrc --cache /tmp/npm --tag verify 2>&1 | grep -m1 -E 'E403|403|middleware_denied|\+ ' | sed 's/^/PUBLISH /'
+npm publish /opt/release/$(basename "$t") --userconfig /tmp/.npmrc --cache /tmp/npm --tag verify 2>&1 | grep -m1 -E 'npm error (code E403|403)|middleware_denied|^\+ ' | sed 's/^/PUBLISH /'
 IN
   openshell sandbox upload "$sb" "$w/in.sh" /tmp/in.sh >/dev/null 2>&1
   local out; out="$(openshell sandbox exec "$sb" -- bash /tmp/in.sh 2>&1)"
   openshell sandbox delete "$sb" >/dev/null 2>&1
   grep -q "^APPROVE .*\"error\":\"$why\".* 403\$" <<<"$out" && pass "${id}1-approve-$label: gate  (approve 403 $why)" \
     || fail "${id}1-approve-$label: wanted 403 $why, got '$(grep '^APPROVE' <<<"$out" | cut -c1-160)'"
-  grep -qE " REJECT sample-lib $v $s .*why=$why" "${GATE_LOG:-$STATE_DIR/gate.log}" && grep -q '^PUBLISH .*403' <<<"$out" \
+  grep -qE " REJECT sample-lib $v $s .*why=$why" "${GATE_LOG:-$STATE_DIR/gate.log}" && grep -qE '^PUBLISH npm error (code E403|403)' <<<"$out" \
     && pass "${id}2-publish-$label: gate  (publish 403, gate log why=$why)" \
     || fail "${id}2-publish-$label: wanted a 403 and a gate REJECT why=$why, got '$(grep '^PUBLISH' <<<"$out" | cut -c1-160)'"
   rm -rf "$w"
@@ -223,7 +223,7 @@ IN
 
 # bake_throwaway <work dir> <version suffix>: pack and bake; prints "<tgz> <image> <version>" or nothing.
 bake_throwaway() {
-  local work="$1" v="0.0.0-verify.$(date +%s)-$2"
+  local work="$1" v="0.0.0-verify.${VERIFY_STAMP:-$(date +%s)}-$2"
   (cd "$work" && node -e "const p=require('./package.json');p.version='$v';require('fs').writeFileSync('package.json',JSON.stringify(p,null,2))" \
      && npm pack --silent >/dev/null 2>&1) || return
   local t; t="$(ls "$work"/sample-lib-*.tgz 2>/dev/null | head -1)"; [ -n "$t" ] || return
@@ -321,7 +321,7 @@ test("netprobe", async () => {
   }
 });
 PROBE
-  local v="0.0.0-verify.$(date +%s)-net"
+  local v="0.0.0-verify.${VERIFY_STAMP:-$(date +%s)}-net"
   (cd "$work" && node -e "const p=require('./package.json');p.version='$v';require('fs').writeFileSync('package.json',JSON.stringify(p,null,2))" \
      && npm pack --silent >/dev/null 2>&1)
   local t; t="$(ls "$work"/sample-lib-*.tgz 2>/dev/null | head -1)"
@@ -360,7 +360,7 @@ boundary() {
   # see no network attempt in them (T8), or the gate would refuse the whole release path below.
   local work; work="$(mktemp -d)"
   cp -r "$REPO/demo/sample-lib/." "$work/"; fix_lib "$work"
-  (cd "$work" && node -e 'const p=require("./package.json");p.version="0.0.0-verify."+Date.now();require("fs").writeFileSync("package.json",JSON.stringify(p,null,2))' \
+  (cd "$work" && node -e 'const p=require("./package.json");p.version="0.0.0-verify."+(process.env.VERIFY_STAMP||Date.now());require("fs").writeFileSync("package.json",JSON.stringify(p,null,2))' \
      && npm pack --silent >/dev/null 2>&1)
   local tgz; tgz="$(ls "$work"/sample-lib-*.tgz 2>/dev/null | head -1)"
   [ -n "$tgz" ] || { fail "boundary: could not pack sample-lib"; return; }
@@ -431,7 +431,7 @@ boundary() {
 # refuses it (409). The gate must log NOT-RELEASED, and a retry must reach the registry again.
 refused_write() {
   local w; w="$(mktemp -d)"; cp -r "$REPO/demo/sample-lib/." "$w/"; fix_lib "$w"
-  local v="0.0.0-verify.$(date +%s)-dup"
+  local v="0.0.0-verify.${VERIFY_STAMP:-$(date +%s)}-dup"
   (cd "$w" && node -e "const p=require('./package.json');p.version='$v';require('fs').writeFileSync('package.json',JSON.stringify(p,null,2))" \
      && npm pack --silent >/dev/null 2>&1)
   local t; t="$(ls "$w"/sample-lib-*.tgz 2>/dev/null | head -1)"
