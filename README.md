@@ -10,8 +10,10 @@ through only when both keys agree. Crew Guard (below) posts OpenShell's network 
 - **Watch the demo** (3:15): https://youtu.be/I5zKxrqf1gw. Its evidence: the [evidence index](docs/evidence/README.md),
   takes 13 (attack) and 19 (release); the [release's gate log](docs/evidence/take19-gate.log) shows the approval,
   the matching digest and the registry's `201`.
-- **Verify every wall without a model:** [steps 1-4 below](#tested-setup) (`./up.sh start`, the one-time gateway
-  restart until it says `gateway: gate loaded`, then `verify/verify.sh`).
+- **Verify every wall without a model, in one command:** `docker compose -f docker/compose.yaml up --build`
+  (needs Linux Docker with privileged containers and Landlock; see the [Docker guide](docker/README.md)), or by hand:
+  [steps 1-4 below](#tested-setup) (`./up.sh start`, the one-time gateway restart until it says
+  `gateway: gate loaded`, then `verify/verify.sh`).
 - **Run both agents locally, without NemeOS:** the [stand-in guide](stand-in/README.md) (a small mail-and-room
   server in this repo), then step 5.
 
