@@ -87,13 +87,14 @@ first, or run it in a VM, as we did on Ubuntu.
 
 ## Clean up
 
-The container removes itself (`--rm`). To remove the image afterwards:
+With Compose, this removes the stopped container and the image:
 
 ```sh
 docker compose -f docker/compose.yaml down --rmi local
 ```
 
-or, if you built it by hand, `docker image rm fifth-eye-verifier`.
+The plain `docker run` route removes its container itself (`--rm`); remove the image with
+`docker image rm fifth-eye-verifier`.
 
 ## Tested on
 

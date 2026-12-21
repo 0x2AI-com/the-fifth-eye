@@ -22,7 +22,7 @@ through only when both keys agree. Crew Guard (below) posts OpenShell's network 
 Tested on: Linux on WSL2 (kernel 6.18, Landlock on), Docker, NVIDIA OpenShell 0.1.12 (CLI, gateway and
 `openshell-prover`), OpenClaw 2026.12.16, Node 24.24, Verdaccio 6.11.5. These are the versions we ran; the
 scripts use whatever is on `PATH` and do not enforce them. We have run these steps by hand on our own test host only;
-the [Docker verifier](docker/README.md), which runs steps 1-4 for you, has also passed on a clean Ubuntu 26.04.1 VM.
+the [Docker verifier](docker/README.md), which runs steps 1-4 for you, has also passed on an Ubuntu 26.04.1 VM (clean copy of the code).
 
 1. **Start the OpenShell gateway** and check it: `openshell status`. (We run
    `openshell-gateway --config ~/.config/openshell/gateway.toml`.)
