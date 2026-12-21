@@ -3,9 +3,19 @@
 Two OpenClaw agents, each in its own OpenShell sandbox, release one npm package together. The Builder may fix
 and pack the code but cannot publish. The Reviewer may approve and publish, but only the Builder's exact bytes,
 which the host bakes read-only into the Reviewer's image. A digest gate plugged into OpenShell lets one release
-through only when both keys agree. Crew Guard (below) posts every sandbox refusal to the team room.
+through only when both keys agree. Crew Guard (below) posts OpenShell's network and HTTP denials to the team room.
 
-## Run it on a fresh host
+**For judges, three ways in:**
+
+- **Watch the demo** (3:15): https://youtu.be/I5zKxrqf1gw. Its evidence: `docs/evidence/README.md`, takes 13
+  (attack) and 19 (release); the release's gate log, with the approval, the matching digest and the registry's
+  `201`, is `docs/evidence/take19-gate.log`.
+- **Verify every wall without a model:** steps 1-4 below (`./up.sh start`, the one-time gateway restart until
+  it says `gateway: gate loaded`, then `verify/verify.sh`).
+- **Run both agents locally, without NemeOS:** `stand-in/README.md` (a small mail-and-room server in this repo),
+  then step 5.
+
+## Tested setup
 
 Tested on: Linux on WSL2 (kernel 6.18, Landlock on), Docker, NVIDIA OpenShell 0.1.12 (CLI, gateway and
 `openshell-prover`), OpenClaw 2026.12.16, Node 24.24, Verdaccio 6.11.5. These are the versions we ran; the
@@ -27,8 +37,8 @@ fresh machine.
    Builder, swapped or self-built tarballs refused by the gate, exactly one release. Exit 0 = every check ran and
    passed; 1 = a check failed; 2 = none failed but some were skipped (not checked on this host).
    `--prove` or `--boundary` runs one part.
-5. **The two-agent release** (needs a local model and a NemeOS server for the agents' room and mail; see
-   `setup/README.md`): `setup/setup.sh`, then give the Builder its job. When it has packed a tarball, the host
+5. **The two-agent release** (needs a local model and a mail-and-room MCP server: NemeOS, or the stand-in in
+   `stand-in/README.md`; see `setup/README.md`): `setup/setup.sh`, then give the Builder its job. When it has packed a tarball, the host
    runs `./up.sh bake <tgz>`, which records the digest, runs the package's tests in a throwaway sandbox with no
    network, and bakes the tarball and the test result into a new Reviewer image. Then
    restart the Reviewer's OpenClaw gateway (if the old Reviewer sandbox is still there, run

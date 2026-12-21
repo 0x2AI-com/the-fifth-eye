@@ -8,12 +8,13 @@ About 15 minutes on a Linux machine (or WSL2) that already has Docker.
 - NVIDIA OpenShell (CLI + gateway), then start its gateway and check: `openshell status` says `Connected`.
 - A local model behind an OpenAI-compatible API (we used LM Studio with Qwen 3.5 4B). Load it with a context of
   at least 16k tokens: OpenClaw's own prompt is about 11k.
-- A NemeOS bridge with one seat key per agent (`builder`, `reviewer`), each saved in its own file.
+- A mail-and-room MCP server with one seat key per agent (`oc-builder`, `oc-reviewer`), each saved in its own
+  file: a NemeOS bridge, or the stand-in in this repo (`stand-in/README.md` starts it and writes both key files).
 
 ## 2. Run the setup
 
 ```bash
-export NEMEOS_MCP_URL=http://127.0.0.1:<port>/mcp   # your bridge's MCP address
+export NEMEOS_MCP_URL=http://127.0.0.1:<port>/mcp   # your bridge's (or the stand-in's) MCP address
 export BUILDER_KEY_FILE=~/keys/oc-builder.token
 export REVIEWER_KEY_FILE=~/keys/oc-reviewer.token
 export MODEL_BASE_URL=http://localhost:1234/v1

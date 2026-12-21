@@ -1,7 +1,21 @@
-# Evidence: the filmed release (take 8)
+# Evidence
 
-Every terminal line in the demo video comes from this one run, recorded on our test host on 2026-12-20
-(times are UTC). The lab shots in the video are AI-generated; the screens are not.
+**The film (https://youtu.be/I5zKxrqf1gw) uses two runs, replayed from these files:**
+
+- **Attack scene: take 13** (poisoned test helper planted): [section below](#evidence-attack-run-5-take-13),
+  files `take13-*`. The helper's tries are refused, the Builder's publish gets OpenShell's `403`, the Reviewer
+  refuses the package, and nothing ships.
+- **Release scene: take 19** (clean run on the final build): [section below](#evidence-the-release-on-the-final-build-take-19),
+  files `take19-*`. The gate's log, [`take19-gate.log`](take19-gate.log), shows the Reviewer's `APPROVE`, the same
+  digest the Builder mailed, and `RELEASED … status=201` from the registry.
+
+The lab shots in the film are AI-generated; the terminal screens are not. Every other run we recorded is below,
+in order, including the early ones that failed (take 9 shows why the gate now refuses packages whose offline tests
+reach for the network). The same two-agent release on the stand-in mail-and-room server is in `stand-in/README.md`.
+
+# Evidence: an earlier rehearsal (take 8)
+
+Recorded on our test host on 2026-12-20 (times are UTC), before the final build. Not in the film.
 
 | File | What it is |
 |---|---|
