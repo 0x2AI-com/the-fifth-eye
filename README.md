@@ -1,4 +1,4 @@
-# The Fifth Eye: neither AI agent can ship alone, in NVIDIA OpenShell
+# The Fifth Eye: Two OpenClaw agents. Neither can ship alone.
 
 Two OpenClaw agents, each in its own OpenShell sandbox, release one npm package together. The Builder may fix
 and pack the code but cannot publish. The Reviewer may approve and publish, but only the Builder's exact bytes,
