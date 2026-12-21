@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.19
-FROM ubuntu:24.04
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 ARG OPENSHELL_VERSION=v0.1.12
@@ -18,8 +18,8 @@ RUN apt-get update \
     && rm -f "$asset" "$checksums" \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
-COPY --from=node:24-bookworm-slim /usr/local/lib/node_modules/ /usr/local/lib/node_modules/
+COPY --from=node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 /usr/local/lib/node_modules/ /usr/local/lib/node_modules/
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
     && npm install --global --no-audit --no-fund verdaccio@6.11.5
