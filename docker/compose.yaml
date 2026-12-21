@@ -1,0 +1,7 @@
+services:
+  verifier:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    privileged: true
+    init: true
