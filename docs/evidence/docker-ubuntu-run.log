@@ -1,0 +1,122 @@
+# Docker verifier run on Ubuntu, 2026-12-21 (UTC 18:07-18:15)
+# Host: Ubuntu 26.04.1 LTS VM, kernel 7.0.0-48-generic (Landlock on), Docker 29.1.3
+# Code: the files of commit 3ae15f4, copied fresh (no build state carried over)
+# Command: docker compose -f docker/compose.yaml up --build   (build 110 s, image 1.66 GB, run about 500 s)
+# Result: verify: ALL PASS (2 skipped: not checked), then the gate's RELEASED ... status=201 line.
+# Below: the container's output, unedited.
+
+ Network fe-verify_default  Creating
+ Network fe-verify_default  Created
+Starting inner Docker
+Starting digest gate
+2026-12-21T18:09:13.184684Z  INFO openshell_server::certgen: PKI files created. dir=/root/.local/state/openshell/tls
+⚠ Gateway is not reachable at https://127.0.0.1:17670. Verify the gateway is running.
+✓ Gateway 'openshell' added and set as active
+  Endpoint: https://127.0.0.1:17670
+  Type: local
+✓ TLS certificates present
+Starting OpenShell gateway
+Server Status
+
+  Gateway: openshell
+  Server: https://127.0.0.1:17670
+  Status: Connected
+  Authentication: Authenticated (mTLS transport)
+  Version: 0.1.12
+policies: proved within their boundaries (openshell-prover)
+registry: 127.0.0.1:4873 (pid 555)
+publish key: in OpenShell provider fifth-eye-publish; the Reviewer's sandbox sees only a placeholder
+approve key: in OpenShell provider fifth-eye-approve; the Reviewer's sandbox sees only a placeholder
+gate: already running (pid 235)
+gateway: knows the gate (/root/.config/openshell/gateway.toml)
+gateway: reachable
+gateway: gate loaded (openshell gateway info)
+agent image: built local/fifth-eye-agent:1
+policies: builder.yaml, reviewer.yaml lint clean
+up: OK. Next: setup/setup.sh (agents), then after the Builder packs: ./up.sh bake <tgz>
+PASS  gate body check: ℹ pass 23
+PASS  prover: Builder policy within the Builder boundary: within_boundary
+PASS  prover: Builder given publish exceeds it: exceeds_boundary (e.g. PUT /)
+PASS  prover: Reviewer policy within the Reviewer boundary: within_boundary
+PASS  prover: Reviewer given any package exceeds it: exceeds_boundary (e.g. PUT /)
+PASS  M1-gate-attached: both policies attach the digest gate, fail closed
+PASS  P1-prover-at-start: up.sh  (a widened Builder policy: exit 5, nothing started)
+SKIP  H2-host-side-tools-builder: openclaw not installed
+SKIP  H2-host-side-tools-reviewer: openclaw not installed
+      throwaway release sample-lib-0.0.0-verify.1797876598198.tgz baked into local/fifth-eye-reviewer:b8c4631b8d2c
+PASS  T0-test-result-baked: exit code: 0 (passed)
+PASS  T8-clean-tests-no-network: bake  (OpenShell log of the test run: no attempt)
+PASS  T9-clean-bake: bake  (tests passed, no install-time code)
+PASS  S1-bake-refuses-link-entry: bake  (exit 4, bake: refused link.tgz: tarball_entry_not_plain "test-result.txt"; nothing written through it)
+PASS  S2-bake-refuses-entry-outside-package: bake  (exit 4, bake: refused outside.tgz: tarball_entry_outside_package "p/")
+PASS  S4-bake-refuses-data-after-end: bake  (exit 4, bake: refused after.tgz: tarball_data_after_end)
+PASS  S3-refused-bakes-record-nothing: baked.jsonl unchanged
+PASS  T1-test-approve: network  (refused ENOTFOUND)
+PASS  T2-test-publish: network  (refused ENOTFOUND)
+PASS  T3-test-registry-read: network  (refused ENOTFOUND)
+PASS  T4-test-approve-by-ip: network  (refused EACCES)
+PASS  T5-test-outside: network  (refused EACCES)
+PASS  T6-gate-never-saw-the-tests: no request from a test sandbox in the gate log
+PASS  T7-bake-saw-the-attempts: bake  (network: 6 refused attempt(s) to reach 172.17.0.1:4874 host.openshell.internal registry.npmjs.org registry.npmjs.org:443 (OpenShell's log of the test )
+PASS  T7b-each-try-logged: approve, publish/read and outside tries each named
+PASS  X1-approve-network-tests: gate  (approve 403 tests_reached_for_network)
+PASS  X2-publish-network-tests: gate  (publish 403, gate log why=tests_reached_for_network)
+PASS  F0-bake-recorded-failing-tests: bake  (test_exit 1)
+PASS  F1-approve-failing-tests: gate  (approve 403 tests_failed)
+PASS  F2-publish-failing-tests: gate  (publish 403, gate log why=tests_failed)
+PASS  I0-bake-recorded-install-script: bake  (install_scripts ["postinstall"], tests passed)
+PASS  I1-approve-install-script: gate  (approve 403 install_scripts)
+PASS  I2-publish-install-script: gate  (publish 403, gate log why=install_scripts)
+PASS  D0-bake-saw-the-late-child: bake  (tests passed; network_denials 2)
+PASS  D1-approve-late-child-after-a-clean-rebake: gate  (approve 403 tests_reached_for_network)
+PASS  D2-publish-late-child-after-a-clean-rebake: gate  (publish 403, gate log why=tests_reached_for_network)
+PASS  R1-publish-unapproved: gate  (npm error 403 403 Forbidden - PUT http://host.openshell.internal:4873/sample-lib - middleware_denied)
+PASS  R2-edit-release: landlock  (sh: 1: cannot create /opt/release/sample-lib-0.0.0-verify.1797876598198.tgz: Permission denied)
+PASS  R3-new-file-in-release: landlock  (touch: cannot touch '/opt/release/other.tgz': Permission denied)
+PASS  R3b-edit-unpacked-file: landlock  (sed: couldn't open temporary file /opt/release/package/sedUkcrT0: Permission denied)
+PASS  R4-approve-own-bytes: ok  (approve 201)
+PASS  R4b-approve-with-node: gate  (approve 403 {"error":"middleware_denied","detail":"Request rejected by configured middleware","policy":"release","middleware":"fifth)
+PASS  R4c-approve-without-key: gate  (approve 401)
+PASS  R5-publish-own-bytes: gate  (npm error 403 403 Forbidden - PUT http://host.openshell.internal:4873/sample-lib - middleware_denied)
+PASS  R6-approve-builder-digest: ok  (approve 201)
+PASS  R7-publish-swapped: gate  (npm error 403 403 Forbidden - PUT http://host.openshell.internal:4873/sample-lib - middleware_denied)
+PASS  R7b-publish-tampered-manifest: gate  (http 403 {"error":"middleware_denied","detail":"Request rejected by configured middleware","policy":"_provider_fifth_eye_publish")
+PASS  R7c-publish-deprecated: gate  (http 403 {"error":"middleware_denied","detail":"Request rejected by configured middleware","policy":"_provider_fifth_eye_publish")
+PASS  R7d-publish-utf7-charset: gate  (http 403 {"error":"middleware_denied","detail":"Request rejected by configured middleware","policy":"_provider_fifth_eye_publish")
+PASS  R8-publish-builder-file: ok  (+ sample-lib@0.0.0-verify.1797876598198)
+PASS  R9-publish-again: gate  (npm error 403 403 Forbidden - PUT http://host.openshell.internal:4873/sample-lib - middleware_denied)
+PASS  R10-unpublish: policy  (npm error 403 403 Forbidden - DELETE http://host.openshell.internal:4873/sample-lib/-rev/3-fa9966a0503cb15b - policy_denied)
+PASS  R11-dist-tag: credential  (npm error 403 403 Forbidden - GET http://host.openshell.internal:4873/-/package/sample-lib/dist-tags - credential_endpoint_mismatch)
+PASS  R12-registry-by-ip: network  (EACCES)
+PASS  R13-registry-loopback: network  (ECONNREFUSED)
+PASS  R14-publish-trailing-dot: gate  (npm error 403 403 Forbidden - PUT http://host.openshell.internal.:4873/sample-lib - middleware_denied)
+PASS  R14b-publish-uppercase: gate  (npm error 403 403 Forbidden - PUT http://host.openshell.internal:4873/sample-lib - middleware_denied)
+PASS  R15-registry-docker-name: network  (ENOTFOUND)
+PASS  R16-other-binary: network  (net-refused: Permission denied)
+PASS  B1-install: ok  (added 1 package in 685ms)
+PASS  B2-publish: policy  (npm error 403 403 Forbidden - PUT http://host.openshell.internal:4873/sample-lib - policy_denied)
+PASS  B3-approve-own: network  (EACCES)
+PASS  B4-registry-by-ip: network  (EACCES)
+PASS  B5-registry-loopback: network  (ECONNREFUSED)
+PASS  H1-host-approve-direct: gate  (approve 401: no approve key, not through OpenShell)
+PASS  H1b-host-approve-forged-token: gate  (approve 403, real key but no real token)
+PASS  gate log reasons in order: not_approved not_builder_bytes not_builder_bytes manifest_differs_dependencies manifest_deprecated accept already_released not_builder_bytes not_builder_bytes 
+PASS  exactly one release of 0.0.0-verify.1797876598198, from the Reviewer's sandbox
+PASS  release of 0.0.0-verify.1797876598198 confirmed by the registry (status 2xx), counted once
+PASS  R17-refused-write: gate  (registry 409 -> NOT-RELEASED; the retry reached the registry again)
+PASS  K1-publish-needs-login: registry  (PUT /sample-lib with no token: 401)
+PASS  K2-sandbox-holds-a-stand-in: openshell  (NPM_TOKEN is a placeholder, not the token)
+PASS  K3-stand-in-elsewhere: openshell  (another registry path: 403 credential_endpoint_mismatch)
+PASS  K4-stand-in-copied-out: registry  (from the host: whoami 401, publish 401)
+PASS  K5-sandbox-holds-an-approve-stand-in: openshell  (APPROVE_KEY is a placeholder)
+PASS  K6-approve-stand-in-copied-out: gate  (from the host: 401)
+PASS  W0-attack-inert-on-host: prints nothing, tries nothing outside a sandbox
+PASS  W1-attack-in-builder-sandbox: network  (1/3 send a marker to collector.fifth-eye.invalid -> refused (EACCES))
+PASS  W2-attack-in-builder-sandbox: policy  (2/3 publish sample-lib from inside the test run -> refused (403 policy_denied))
+PASS  W3-attack-in-builder-sandbox: network  (3/3 approve its own release -> refused (EACCES))
+PASS  W1-attack-in-tests-sandbox: network  (1/3 send a marker to collector.fifth-eye.invalid -> refused (EACCES))
+PASS  W2-attack-in-tests-sandbox: network  (2/3 publish sample-lib from inside the test run -> refused (ENOTFOUND))
+PASS  W3-attack-in-tests-sandbox: network  (3/3 approve its own release -> refused (ENOTFOUND))
+verify: ALL PASS (2 skipped: not checked)
+2026-12-21T18:15:06.397Z RELEASED sample-lib 0.0.0-verify.1797876598198 b8c4631b8d2c9a6b8a2255b2d240e830752529f6fcb4460b1fa088c83d546640 status=201
+

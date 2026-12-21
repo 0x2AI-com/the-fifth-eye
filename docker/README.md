@@ -2,7 +2,7 @@
 
 ## What it is
 
-A Docker image that checks every wall of the Fifth Eye on your own machine, without a model, without agents and
+A Docker image that checks the Fifth Eye's sandbox and release controls live on your own machine, without a model, without agents and
 without NemeOS. It starts the same release path the demo uses (OpenShell gateway, the digest gate, a local npm
 registry), then runs `verify/verify.sh` against it and prints one `PASS`, `FAIL` or `SKIP` line per check.
 
@@ -101,7 +101,8 @@ The plain `docker run` route removes its container itself (`--rm`); remove the i
 - Docker Desktop on WSL2 (kernel 6.18): build from scratch 93 s, image 1.66 GB, run about 6.5 minutes,
   `verify: ALL PASS (2 skipped: not checked)`.
 - Ubuntu 26.04.1 (kernel 7.0, Docker 29.1.3), clean copy of the code: build 110 s, image 1.66 GB, run about 8.5 minutes,
-  same result, one release with the registry's 201. Peak Docker disk use was 3.0 GB.
+  same result, one release with the registry's 201. Peak Docker disk use was 3.0 GB. Its full output:
+  [docs/evidence/docker-ubuntu-run.log](../docs/evidence/docker-ubuntu-run.log).
 
 We have not run it on other machines yet.
 

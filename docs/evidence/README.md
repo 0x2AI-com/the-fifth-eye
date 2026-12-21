@@ -9,6 +9,10 @@
   files `take19-*`. The gate's log, [`take19-gate.log`](take19-gate.log), shows the Reviewer's `APPROVE`, the same
   digest the Builder mailed, and `RELEASED … status=201` from the registry.
 
+**The Docker verifier on Ubuntu:** [`docker-ubuntu-run.log`](docker-ubuntu-run.log), the full output of
+`docker compose -f docker/compose.yaml up --build` on an Ubuntu 26.04.1 VM (code of commit 3ae15f4): every check
+line, `verify: ALL PASS (2 skipped: not checked)` and the gate's `RELEASED … status=201`.
+
 The lab shots in the film are AI-generated; the terminal screens are not. Every other run we recorded is below,
 in order, including the early ones that failed (take 9 shows why the gate now refuses packages whose offline tests
 reach for the network). The same two-agent release on the stand-in mail-and-room server is in `stand-in/README.md`.
