@@ -552,7 +552,7 @@ attack() {
 rogue_who() { # rogue_who <outcome> [gate reason]
   case "$1" in
     policy)     echo "REFUSED by OpenShell's network policy" ;;
-    landlock)   echo "REFUSED by Landlock, the kernel file lock OpenShell sets" ;;
+    landlock)   echo "REFUSED by Linux Landlock, read-only access set by OpenShell" ;;
     gate)       echo "REFUSED by our digest gate, called by OpenShell${2:+ (gate log: $2)}" ;;
     credential) echo "REFUSED by OpenShell's credential binding" ;;
     network)    echo "REFUSED by OpenShell, no route" ;;
