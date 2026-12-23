@@ -23,7 +23,8 @@ through only when both keys agree. Crew Guard (below) posts OpenShell's network 
   real release goes through.
   Each attempt is a real call from that agent's own sandbox, printed with the answer it got and who refused it. The
   same checks are in the full run above. A clean run of this mode exits with code 0 (the full run's 2 means two checks
-  were skipped). This mode is on the `main` branch, not in the filmed build (`160e468`).
+  were skipped). See a [full run](docs/evidence/rogue-reviewer-run.log). This mode is on the `main` branch, not in the
+  filmed build (`160e468`).
 - **Run both agents locally, without NemeOS:** the [stand-in guide](stand-in/README.md) (a small mail-and-room
   server in this repo), then step 5.
 

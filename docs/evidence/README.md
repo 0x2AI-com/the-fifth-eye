@@ -13,6 +13,11 @@
 `docker compose -f docker/compose.yaml up --build` on an Ubuntu 26.04.1 VM (code of commit 3ae15f4): every check
 line, `verify: ALL PASS (2 skipped: not checked)` and the gate's `RELEASED … status=201`.
 
+**The rogue Reviewer:** [`rogue-reviewer-run.log`](rogue-reviewer-run.log), the full output of
+`docker compose -f docker/compose.yaml run --rm --build verifier --rogue-reviewer` from a fresh clone (code of commit
+b84426e): seven attempts to cheat, seven refusals, one release, each with its command and the raw answer. A script
+plays both agents.
+
 The lab shots in the film are AI-generated; the terminal screens are not. Every other run we recorded is below,
 in order, including the early ones that failed (take 9 shows why the gate now refuses packages whose offline tests
 reach for the network). The same two-agent release on the stand-in mail-and-room server is in `stand-in/README.md`.
