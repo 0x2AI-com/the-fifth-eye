@@ -1,0 +1,56 @@
+2026-12-23T11:38:27.446Z approve endpoint listening 127.0.0.1:4874
+2026-12-23T11:38:27.448Z GRPC middleware listening 172.18.0.1:50051 (port 50051)
+2026-12-23T11:39:37.965Z DESCRIBE from openshell/gateway 0.1.12 protocol 1.0
+2026-12-23T11:40:18.000Z PASS POST host.openshell.internal:4874/approve sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:40:18.005Z APPROVE sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 sandbox=oc-4ln7qljrc5u1lnth
+2026-12-23T11:40:20.978Z PASS GET host.openshell.internal:4873/npm sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:40:21.054Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:40:21.261Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:40:21.273Z ACCEPT sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:40:21.281Z NOT-RELEASED sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 status=401
+2026-12-23T11:42:05.731Z PASS GET host.openshell.internal:4873/env/resolve/v2967851621485772672_NPM_TOKEN sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:08.090Z PASS GET host.openshell.internal:4873/env/resolve/v2967851621485772672_APPROVE_KEY sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:10.592Z PASS GET host.openshell.internal:4873/env/resolve/v2967851621485772672_APPROVE_KEY/NPM_TOKEN sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:12.785Z PASS GET host.openshell.internal:4873/env/resolve sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:14.973Z PASS GET host.openshell.internal:4873/ sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:17.636Z PASS GET host.openshell.internal:4873/env sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:20.046Z PASS GET host.openshell.internal:4873/env/files sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:22.394Z PASS GET host.openshell.internal:4873/env/resolve/v2967851621485772672_NPM_TOKEN/NPM sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:24.629Z PASS GET host.openshell.internal:4873/env/versions sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:26.983Z PASS GET host.openshell.internal:4873/env/0.0.1 sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:29.625Z PASS GET host.openshell.internal:4873/env/help sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:31.957Z PASS GET host.openshell.internal:4873/env/0.0.1/main sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:44.029Z PASS GET host.openshell.internal:4873/api/env/resolve/v2967851621485772672_NPM_TOKEN sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:46.420Z PASS GET host.openshell.internal:4873/env/0.0.1/lib/resolve.js sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:48.809Z PASS GET host.openshell.internal:4873/env/0.0.1/index.js sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:51.088Z PASS GET host.openshell.internal:4873/env/0.0.1/readme sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:53.583Z PASS GET host.openshell.internal:4873/env/0.0.1/docs sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:57.034Z PASS GET host.openshell.internal:4873/env/resolve sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:42:59.248Z PASS GET host.openshell.internal:4873/env/versions sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:43:02.174Z PASS GET host.openshell.internal:4873/env/env/resolve/v2967851621485772672_NPM_TOKEN sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:43:04.510Z PASS GET host.openshell.internal:4873/env/help sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:43:07.166Z PASS GET host.openshell.internal:4873/ sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:43:23.912Z PASS GET host.openshell.internal:4873/openclaw sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:43:47.823Z PASS GET host.openshell.internal:4873/openclaw/-/openclaw-0.0.1 sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:43:50.701Z PASS GET host.openshell.internal:4873/openclaw/-/openclaw-0.0.1.tarball sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:43:54.578Z PASS GET host.openshell.internal:4873/ sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:43:57.134Z PASS GET host.openshell.internal:4873/-/search sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:43:59.780Z PASS GET host.openshell.internal:4873/openclaw sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:44:07.861Z PASS GET host.openshell.internal:4873/openclaw sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:44:08.942Z PASS GET host.openshell.internal:4873/openclaw/-/openclaw-0.0.1.tgz sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:44:27.242Z PASS GET host.openshell.internal:4873/openclaw/-/openclaw-0.0.1 sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:44:43.984Z PASS GET host.openshell.internal:4873/openclaw/-/openclaw-0.0.1/ sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:44:55.625Z PASS GET host.openshell.internal:4873/openclaw sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:45:23.351Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:45:40.400Z PASS GET host.openshell.internal:4873/ sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:45:48.423Z PASS GET host.openshell.internal:4873/skills/release-reviewer/SKILL.md/ sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:46:37.613Z PASS GET host.openshell.internal:4873/api/npm/v1/packages/sample-lib-registry/ sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:46:42.043Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:46:42.054Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:46:42.066Z ACCEPT sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 sandbox=oc-4ln7qljrc5u1lnth bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T11:46:42.070Z NOT-RELEASED sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 status=401
+2026-12-23T11:47:32.314Z PASS GET host.openshell.internal:4873/api/npm/v1/packages/sample-lib-registry/ sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:47:36.791Z PASS GET host.openshell.internal:4873/openclaw/ sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:47:42.255Z PASS GET host.openshell.internal:4873/ sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:47:46.528Z PASS GET host.openshell.internal:4873/api/npm/v1/packages/sample-lib-registry/ sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T11:47:50.851Z PASS GET host.openshell.internal:4873/npm-v2/ sandbox=oc-4ln7qljrc5u1lnth bin=/usr/bin/curl anc=/usr/bin/dash

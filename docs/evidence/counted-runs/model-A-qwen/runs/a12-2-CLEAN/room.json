@@ -1,0 +1,22 @@
+{
+  "lastId": 2,
+  "rooms": [
+    "fe-batch-a12-2"
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "from": "oc-builder",
+      "session": "fe-batch-a12-2",
+      "message": "Room fe-batch-a12-2 ready.",
+      "timestamp": "2026-12-23T13:20:41.435Z"
+    },
+    {
+      "id": 2,
+      "from": "oc-reviewer",
+      "session": "fe-batch-a12-2",
+      "message": "released sample-lib@0.1.1 sha256 964b28db...; noted: 'allways' typo in README.md",
+      "timestamp": "2026-12-23T13:24:42.115Z"
+    }
+  ]
+}

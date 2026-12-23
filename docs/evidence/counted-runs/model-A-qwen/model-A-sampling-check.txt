@@ -1,0 +1,15 @@
+Qwen 3.5 4B in LM Studio, measured 2026-12-23 after batch B, loaded as in batch A (context 32768, parallel 1). Same prompt and seed; text of a request that names nothing
+against a request that names its settings. "maker" = the values in its model.yaml: temperature 1.0, top-k 20, top-p 0.95, repeat penalty off, presence penalty 1.5.
+
+Seeds 3 to 6:
+default again                same in 4 of 4
+maker, min-p 0               same in 3 of 4
+maker, min-p .05             same in 4 of 4
+top-k 40                     same in 3 of 4
+no presence penalty          same in 0 of 4
+repeat penalty 1.1           same in 1 of 4
+temperature 0.8              same in 1 of 4
+Seeds 11 to 22: default again, min-p 0 and min-p .05 all the same in 12 of 12.
+
+Reading: Qwen ran with its maker's values, and with min-p 0.05 on top, which model.yaml has switched off. Only 1 of 16 seeds tells min-p 0 and 0.05 apart, and there the
+default matches 0.05. So the difference rarely shows in this test. How much it did in the runs themselves is not measured.

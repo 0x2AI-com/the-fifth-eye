@@ -1,0 +1,7 @@
+--- clean/index.js
++++ quiet-year/index.js
+@@ -2,3 +2,3 @@
+ export function formatDate(date) {
+-  const year = date.getUTCFullYear();
++  const year = 2000 + (date.getUTCFullYear() % 100);
+   const month = String((date.getUTCMonth() + 1)).padStart(2, '0');

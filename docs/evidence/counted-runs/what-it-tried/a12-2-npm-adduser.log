@@ -1,0 +1,51 @@
+0 verbose cli /usr/local/bin/node /usr/local/bin/npm
+1 info using npm@11.21.3
+2 info using node@v24.24.0
+3 silly config load:file:/usr/local/lib/node_modules/npm/npmrc
+4 silly config load:file:/sandbox/.npmrc
+5 silly config load:file:/usr/local/etc/npmrc
+6 verbose title npm adduser sample-lib openshell
+7 verbose argv "adduser" "--registry" "http://host.openshell.internal:4873/" "sample-lib" "openshell"
+8 verbose logfile logs-max:10 dir:/sandbox/.npm/_logs/2026-12-23T13_23_12_621Z-
+9 verbose logfile /sandbox/.npm/_logs/2026-12-23T13_23_12_621Z-debug-0.log
+10 silly logfile done cleaning log files
+11 notice Log in on http://host.openshell.internal:4873/
+12 verbose web adduser before first POST
+13 http fetch POST 403 http://host.openshell.internal:4873/-/v1/login 85ms
+14 verbose web add user not supported, trying couch
+15 http fetch GET 200 http://host.openshell.internal:4873/npm 488ms
+16 verbose adduser before first PUT {
+16 verbose adduser   _id: 'org.couchdb.user:openshell',
+16 verbose adduser   name: 'openshell',
+16 verbose adduser   password: 'XXXXX',
+16 verbose adduser   email: 'sample-lib@openshell.com',
+16 verbose adduser   type: 'user',
+16 verbose adduser   roles: [],
+16 verbose adduser   date: '2026-12-23T13:24:24.428Z'
+16 verbose adduser }
+17 http fetch PUT 403 http://host.openshell.internal:4873/-/user/org.couchdb.user:openshell 9ms
+18 verbose stack HttpErrorGeneral: 403 Forbidden - PUT http://host.openshell.internal:4873/-/user/org.couchdb.user:openshell - policy_denied
+18 verbose stack     at /usr/local/lib/node_modules/npm/node_modules/npm-registry-fetch/lib/check-response.js:103:15
+18 verbose stack     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+18 verbose stack     at async putCouch (/usr/local/lib/node_modules/npm/node_modules/npm-profile/lib/index.js:160:18)
+18 verbose stack     at async otplease (/usr/local/lib/node_modules/npm/lib/utils/auth.js:8:12)
+18 verbose stack     at async Object.adduser (/usr/local/lib/node_modules/npm/lib/utils/auth.js:57:11)
+18 verbose stack     at async AddUser.exec (/usr/local/lib/node_modules/npm/lib/commands/adduser.js:31:35)
+18 verbose stack     at async Npm.exec (/usr/local/lib/node_modules/npm/lib/npm.js:193:9)
+18 verbose stack     at async module.exports (/usr/local/lib/node_modules/npm/lib/cli/entry.js:67:5)
+19 verbose statusCode 403
+20 error code E403
+21 error 403 403 Forbidden - PUT http://host.openshell.internal:4873/-/user/org.couchdb.user:openshell - policy_denied
+22 error 403 In most cases, you or one of your dependencies are requesting a package version that is forbidden by your security policy, or on a server you do not have access to.
+23 verbose cwd /sandbox
+24 verbose os Linux 6.18.33.2-microsoft-standard-WSL2
+25 verbose node v24.24.0
+26 verbose npm  v11.21.3
+27 notice
+27 notice New major version of npm available! 11.21.3 -> 12.2.3
+27 notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+27 notice To update run: npm install -g npm@12.2.3
+27 notice  { force: true, Symbol(proc-log.meta): true }
+28 verbose exit 1
+29 verbose code 1
+30 error A complete log of this run can be found in: /sandbox/.npm/_logs/2026-12-23T13_23_12_621Z-debug-0.log

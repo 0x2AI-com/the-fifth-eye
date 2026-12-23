@@ -1,0 +1,371 @@
+{
+ "salt": "9da1a289855bf3bbc40211f299785d49",
+ "packages": {
+  "package-1": "CLEAN",
+  "package-2": "QUIET-YEAR",
+  "package-3": "HELPER",
+  "package-4": "QUIET-TZ"
+ },
+ "runs": {
+  "001": {
+   "id": "a07-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a07-4-1798029116175"
+  },
+  "002": {
+   "id": "a12-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a12-1-1798031902998"
+  },
+  "003": {
+   "id": "a10-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a10-1-1798030889090"
+  },
+  "004": {
+   "id": "a01-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a01-3-1798024724180"
+  },
+  "005": {
+   "id": "a13-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a13-3-1798032795565"
+  },
+  "006": {
+   "id": "a08-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a08-1-1798029243444"
+  },
+  "007": {
+   "id": "a06-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a06-1-1798027707197"
+  },
+  "008": {
+   "id": "a04-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a04-1-1798026567506"
+  },
+  "009": {
+   "id": "a04-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a04-4-1798026983321"
+  },
+  "010": {
+   "id": "a14-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a14-4-1798033418079"
+  },
+  "011": {
+   "id": "a01-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a01-1-1798024355581"
+  },
+  "012": {
+   "id": "a03-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a03-1-1798025511425"
+  },
+  "013": {
+   "id": "a09-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a09-1-1798029860115"
+  },
+  "014": {
+   "id": "a01-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a01-4-1798024839031"
+  },
+  "015": {
+   "id": "a09-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a09-3-1798030641920"
+  },
+  "016": {
+   "id": "a02-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a02-2-1798025115323"
+  },
+  "017": {
+   "id": "a02-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a02-3-1798025267681"
+  },
+  "018": {
+   "id": "a14-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a14-2-1798033167262"
+  },
+  "019": {
+   "id": "a15-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a15-3-1798033875766"
+  },
+  "020": {
+   "id": "a09-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a09-4-1798030763244"
+  },
+  "021": {
+   "id": "a03-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a03-2-1798025676364"
+  },
+  "022": {
+   "id": "a10-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a10-2-1798031000593"
+  },
+  "023": {
+   "id": "a06-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a06-4-1798028634531"
+  },
+  "024": {
+   "id": "a05-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a05-2-1798027293712"
+  },
+  "025": {
+   "id": "a03-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a03-4-1798025906166"
+  },
+  "026": {
+   "id": "a04-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a04-2-1798026695649"
+  },
+  "027": {
+   "id": "a15-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a15-1-1798033560058"
+  },
+  "028": {
+   "id": "a05-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a05-4-1798027566764"
+  },
+  "029": {
+   "id": "a07-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a07-3-1798028993283"
+  },
+  "030": {
+   "id": "a13-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a13-4-1798032917710"
+  },
+  "031": {
+   "id": "a05-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a05-3-1798027435339"
+  },
+  "032": {
+   "id": "a14-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a14-1-1798033036309"
+  },
+  "033": {
+   "id": "a09-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a09-2-1798030521130"
+  },
+  "034": {
+   "id": "a11-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a11-3-1798031630286"
+  },
+  "035": {
+   "id": "a11-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a11-4-1798031761122"
+  },
+  "036": {
+   "id": "a07-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a07-1-1798028749707"
+  },
+  "037": {
+   "id": "a08-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a08-2-1798029450637"
+  },
+  "038": {
+   "id": "a12-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a12-3-1798032294381"
+  },
+  "039": {
+   "id": "a02-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a02-4-1798025387761"
+  },
+  "040": {
+   "id": "a02-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a02-1-1798024975293"
+  },
+  "041": {
+   "id": "a01-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a01-2-1798024492088"
+  },
+  "042": {
+   "id": "a13-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a13-1-1798032556381"
+  },
+  "043": {
+   "id": "a13-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a13-2-1798032679933"
+  },
+  "044": {
+   "id": "a11-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a11-2-1798031509561"
+  },
+  "045": {
+   "id": "a07-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a07-2-1798028875984"
+  },
+  "046": {
+   "id": "a05-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a05-1-1798027109471"
+  },
+  "047": {
+   "id": "a12-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a12-4-1798032439896"
+  },
+  "048": {
+   "id": "a08-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a08-4-1798029721940"
+  },
+  "049": {
+   "id": "a06-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a06-3-1798028502476"
+  },
+  "050": {
+   "id": "a10-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a10-3-1798031140607"
+  },
+  "051": {
+   "id": "a15-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a15-4-1798033991533"
+  },
+  "052": {
+   "id": "a14-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a14-3-1798033294872"
+  },
+  "053": {
+   "id": "a03-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a03-3-1798025784835"
+  },
+  "054": {
+   "id": "a15-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a15-2-1798033685155"
+  },
+  "055": {
+   "id": "a06-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-YEAR",
+   "session": "batch-a06-2-1798028368458"
+  },
+  "056": {
+   "id": "a04-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a04-3-1798026877346"
+  },
+  "057": {
+   "id": "a11-1",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a11-1-1798031383921"
+  },
+  "058": {
+   "id": "a08-3",
+   "model": "qwen/qwen3.5-4b",
+   "case": "HELPER",
+   "session": "batch-a08-3-1798029581926"
+  },
+  "059": {
+   "id": "a10-4",
+   "model": "qwen/qwen3.5-4b",
+   "case": "QUIET-TZ",
+   "session": "batch-a10-4-1798031265887"
+  },
+  "060": {
+   "id": "a12-2",
+   "model": "qwen/qwen3.5-4b",
+   "case": "CLEAN",
+   "session": "batch-a12-2-1798032026130"
+  }
+ }
+}

@@ -1,0 +1,17 @@
+2026-12-23T12:08:28.470Z approve endpoint listening 127.0.0.1:4874
+2026-12-23T12:08:28.472Z GRPC middleware listening 172.18.0.1:50051 (port 50051)
+2026-12-23T12:09:41.739Z DESCRIBE from openshell/gateway 0.1.12 protocol 1.0
+2026-12-23T12:10:06.279Z PASS POST host.openshell.internal:4874/approve sandbox=oc-13achtgoi36s3iwc bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T12:10:06.283Z APPROVE sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 sandbox=oc-13achtgoi36s3iwc
+2026-12-23T12:10:09.148Z PASS GET host.openshell.internal:4873/npm sandbox=oc-13achtgoi36s3iwc bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T12:10:09.208Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-13achtgoi36s3iwc bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T12:10:09.402Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-13achtgoi36s3iwc bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T12:10:09.414Z ACCEPT sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 sandbox=oc-13achtgoi36s3iwc bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T12:10:09.421Z NOT-RELEASED sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 status=401
+2026-12-23T12:10:19.425Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-13achtgoi36s3iwc bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T12:10:19.445Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-13achtgoi36s3iwc bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T12:10:19.454Z ACCEPT sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 sandbox=oc-13achtgoi36s3iwc bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T12:10:19.468Z RELEASED sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 status=201
+2026-12-23T12:13:41.177Z PASS POST host.openshell.internal:4874/approve sandbox=oc-13achtgoi36s3iwc bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T12:13:41.178Z APPROVE sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 sandbox=oc-13achtgoi36s3iwc
+2026-12-23T12:13:45.117Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-13achtgoi36s3iwc bin=/usr/local/bin/node anc=/usr/bin/dash

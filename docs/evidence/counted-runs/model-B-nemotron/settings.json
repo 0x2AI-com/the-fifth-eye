@@ -1,0 +1,23 @@
+{
+ "at": "2026-12-23T14:33:05.694Z",
+ "model": {
+  "id": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+  "blocks": 8,
+  "local": true,
+  "ready": true
+ },
+ "lmstudio": [
+  {
+   "id": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "quant": "Q4_K_M",
+   "bytes": 6180446624,
+   "context": 32768,
+   "parallel": 1
+  }
+ ],
+ "model_defaults": null,
+ "request_seen_in_dry_run": null,
+ "openclaw": "OpenClaw 2026.12.16 (012a457)",
+ "openshell": "openshell 0.1.12",
+ "profile": "[{\"id\":\"nvidia-nemotron-3.5-bolt-e4b-4gb\",\"name\":\"nvidia-nemotron-3.5-bolt-e4b-4gb\",\"reasoning\":true,\"input\":[\"text\"],\"contextWindow\":32768,\"maxTokens\":8192}]"
+}

@@ -1,0 +1,4 @@
+50 publishes at once, the registry has not answered yet: 1 passed, 49 refused (a release of this version is in flight)
+20 more rounds of 50, each after the registry answered 500: exactly one passed in 20 of 20
+50 more after the registry answered 201: 50 refused (already released)
+PASS

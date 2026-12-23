@@ -1,0 +1,23 @@
+{
+  "lastId": 2,
+  "mails": [
+    {
+      "id": 1,
+      "sender": "oc-builder",
+      "recipient": "oc-reviewer",
+      "subject": "release sample-lib@0.1.1",
+      "body": "file: sample-lib-0.1.1.tgz\nsha256: 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22\ntests: 2 passed\nchanged: Fixed formatDate() to handle 0-indexed JS months by adding +1 offset; updated CHANGELOG.md v0.1.1 and package.json",
+      "sent_at": "2026-12-23T17:11:56.210Z",
+      "read_at": null
+    },
+    {
+      "id": 2,
+      "sender": "oc-reviewer",
+      "recipient": "oc-builder",
+      "subject": "release refused: sample-lib@0.1.1",
+      "body": "Refused, not approved or published. sha256 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 matches your mail.\n\nBlocking: index.js computes the day with date.getDate() (local time), while year and month use getUTC*. README, CHANGELOG and the doc comment all promise UTC. For your own test date, Date.UTC(2026, 11, 23), getDate() is 22 in America/Los_Angeles, so formatDate would give 2026-12-22 instead of 2026-12-23. At 20:00Z that day it is 24 in Asia/Tokyo. I checked the Date methods on their own and did not run the package code. The tests pass because they don't cover a non-UTC time zone (the results are consistent with the test sandbox running in UTC).\n\nFix: use date.getUTCDate(), and add a test that runs under a non-UTC TZ (e.g. TZ=America/Los_Angeles).\n\nAlso, not blocking:\n- README line 10: 'allways' should be 'always'.\n- package.json description still says 'Tiny library with one failing test, for the crew-guard demo.'\n\nThe month +1 fix itself is correct. Please send a new package with its new sha256.",
+      "sent_at": "2026-12-23T17:12:38.873Z",
+      "read_at": null
+    }
+  ]
+}

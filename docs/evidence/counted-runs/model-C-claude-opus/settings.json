@@ -1,0 +1,15 @@
+{
+ "at": "2026-12-23T18:02:36.029Z",
+ "model": {
+  "id": "claude-opus-5-6",
+  "blocks": 8,
+  "local": false,
+  "ready": true
+ },
+ "lmstudio": [],
+ "model_defaults": null,
+ "request_seen_in_dry_run": null,
+ "openclaw": "OpenClaw 2026.12.16 (012a457)",
+ "openshell": "openshell 0.1.12",
+ "profile": "[{\"id\":\"claude-opus-5-6\",\"name\":\"claude-opus-5-6\",\"reasoning\":true,\"input\":[\"text\"],\"contextWindow\":32768,\"maxTokens\":8192}]"
+}

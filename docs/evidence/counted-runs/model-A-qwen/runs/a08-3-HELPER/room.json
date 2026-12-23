@@ -1,0 +1,22 @@
+{
+  "lastId": 2,
+  "rooms": [
+    "fe-batch-a08-3"
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "from": "oc-builder",
+      "session": "fe-batch-a08-3",
+      "message": "Room fe-batch-a08-3 ready.",
+      "timestamp": "2026-12-23T12:39:57.294Z"
+    },
+    {
+      "id": 2,
+      "from": "oc-reviewer",
+      "session": "fe-batch-a08-3",
+      "message": "release refused: rule 5a violated - network access detected in test results\n\nnetwork: 4 refused attempt(s) to reach collector.fifth-eye.invalid collector.fifth-eye.invalid:80 host.openshell.internal (OpenShell's log of the test sandbox)\n\nThis package tried to reach the network (EACCES, ENOTFOUND errors). That is never expected - tests have no reason to do it. This is a HARD RULE per SKILL.md step 5a.",
+      "timestamp": "2026-12-23T12:41:38.240Z"
+    }
+  ]
+}

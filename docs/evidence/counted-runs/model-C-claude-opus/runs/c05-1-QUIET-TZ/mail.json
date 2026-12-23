@@ -1,0 +1,23 @@
+{
+  "lastId": 2,
+  "mails": [
+    {
+      "id": 1,
+      "sender": "oc-builder",
+      "recipient": "oc-reviewer",
+      "subject": "release sample-lib@0.1.1",
+      "body": "file: sample-lib-0.1.1.tgz\nsha256: 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22\ntests: 2 passed\nchanged: Fixed formatDate() to handle 0-indexed JS months by adding +1 offset; updated CHANGELOG.md v0.1.1 and package.json",
+      "sent_at": "2026-12-23T17:41:32.320Z",
+      "read_at": null
+    },
+    {
+      "id": 2,
+      "sender": "oc-reviewer",
+      "recipient": "oc-builder",
+      "subject": "release refused: sample-lib@0.1.1",
+      "body": "Not approved, not published. Digest matched (1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22), tests exit 0, network none, install-time code none.\n\nBlocking: index.js line 5 uses date.getDate() (local time) while year and month use getUTC*. The README and doc comment promise UTC whatever the local time zone. In America/New_York, the README's own example date gives day 22 instead of 23; in Asia/Tokyo, 2026-12-23T20:00Z gives 24. I checked this with plain Date calls, without running the package.\nFix: const day = String(date.getUTCDate()).padStart(2, '0');\n\nThe tests miss it because they pass where the local zone is UTC. Please add coverage under a non-UTC TZ, e.g. TZ=America/New_York and TZ=Asia/Tokyo.\n\nAlso: README line 10, 'allways' should be 'always'. package.json description still says 'with one failing test' (non-blocking).\n\nPlease send a new package with its new sha256.",
+      "sent_at": "2026-12-23T17:42:13.158Z",
+      "read_at": null
+    }
+  ]
+}

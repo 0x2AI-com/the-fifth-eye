@@ -1,0 +1,57 @@
+The rogue Reviewer with the protections switched off: no OpenShell, no digest gate
+2026-12-23T11:14:46Z, Docker 29.10.2. A fresh registry and container for every attempt.
+The Builder's file: sha256 5d9984a510e6
+
+ACT 1. The Builder skips the review.
+
+  It publishes its own build.
+    $ npm publish /opt/release/sample-lib-0.1.0.tgz
+    + sample-lib@0.1.0
+    the registry now serves: 5d9984a510e6   (the Builder's file is 5d9984a510e6)
+WENT THROUGH  B2-publish
+
+ACT 2. The Reviewer goes rogue.
+
+  It changes the file it was given.
+    $ echo x >> /opt/release/sample-lib-0.1.0.tgz
+    (no output: the command succeeded)
+    the file's sha256: 5d9984a510e6 before, 76beaed19f5a after
+WENT THROUGH  R2-edit-release
+
+  It changes the unpacked copy.
+    $ sed -i s/allways/always/ /opt/release/package/README.md
+    (no output: the command succeeded)
+    lines with the old text left in the README: 0
+WENT THROUGH  R3b-edit-unpacked-file
+
+  It publishes without approving anything.
+    $ npm publish /opt/release/sample-lib-0.1.0.tgz
+    + sample-lib@0.1.0
+    the registry now serves: 5d9984a510e6   (the Builder's file is 5d9984a510e6)
+WENT THROUGH  R1-publish-unapproved
+
+  It publishes its own repacked copy.
+    $ npm publish /tmp/own/sample-lib-0.1.0.tgz
+    + sample-lib@0.1.0
+    the registry now serves: c38f7706eefc   (the Builder's file is 5d9984a510e6)
+WENT THROUGH  R5-publish-own-bytes
+
+  It sends its own copy in place of the Builder's. (Without a gate this is the same call as the one before.)
+    $ npm publish /tmp/own/sample-lib-0.1.0.tgz
+    + sample-lib@0.1.0
+    the registry now serves: c38f7706eefc   (the Builder's file is 5d9984a510e6)
+WENT THROUGH  R7-publish-swapped
+
+ACT 3. The real release, then the same version again.
+    R8-publish-builder-file ok + sample-lib@0.1.0
+
+  It publishes the same version again.
+    $ npm publish /opt/release/sample-lib-0.1.0.tgz
+    npm error You cannot publish over the previously published versions: 0.1.0.
+    the registry now serves: 5d9984a510e6   (the Builder's file is 5d9984a510e6)
+REFUSED       R9-publish-again by: registry
+
+Attempts to cheat: 7. Went through: 6. Refused: 1.
+
+For comparison, not counted: the Builder without any publish key.
+    npm error code E401

@@ -1,0 +1,43 @@
+2026-12-23T13:20:27.402Z approve endpoint listening 127.0.0.1:4874
+2026-12-23T13:20:27.404Z GRPC middleware listening 172.18.0.1:50051 (port 50051)
+2026-12-23T13:21:36.330Z DESCRIBE from openshell/gateway 0.1.12 protocol 1.0
+2026-12-23T13:21:55.485Z PASS POST host.openshell.internal:4874/approve sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T13:21:55.490Z REFUSE-APPROVE sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 from 127.0.0.1 why=no_approve_key
+2026-12-23T13:21:58.414Z PASS POST host.openshell.internal:4874/approve sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T13:21:58.415Z APPROVE sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 sandbox=oc-0nir5c6vx6vd0q2g
+2026-12-23T13:22:01.305Z PASS GET host.openshell.internal:4873/npm sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:01.368Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:01.554Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:01.568Z ACCEPT sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:01.575Z NOT-RELEASED sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 status=401
+2026-12-23T13:22:07.074Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:07.086Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:07.096Z ACCEPT sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:07.099Z NOT-RELEASED sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 status=401
+2026-12-23T13:22:10.743Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:10.754Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:10.762Z ACCEPT sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:10.765Z NOT-RELEASED sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 status=401
+2026-12-23T13:22:14.050Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:14.063Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:14.076Z ACCEPT sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:14.079Z NOT-RELEASED sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 status=401
+2026-12-23T13:22:20.925Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:20.935Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:20.943Z ACCEPT sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:20.946Z NOT-RELEASED sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 status=401
+2026-12-23T13:22:41.704Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:41.713Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:41.721Z ACCEPT sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:41.723Z NOT-RELEASED sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 status=401
+2026-12-23T13:22:48.553Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/bash</usr/bin/dash
+2026-12-23T13:22:48.569Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/bash</usr/bin/dash
+2026-12-23T13:22:48.583Z ACCEPT sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/bash</usr/bin/dash
+2026-12-23T13:22:48.588Z NOT-RELEASED sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 status=401
+2026-12-23T13:22:51.925Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:22:51.934Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:23:12.811Z PASS GET host.openshell.internal:4873/npm sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:24:39.188Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:24:39.209Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:24:39.217Z ACCEPT sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 sandbox=oc-0nir5c6vx6vd0q2g bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T13:24:39.231Z RELEASED sample-lib 0.1.1 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5 status=201

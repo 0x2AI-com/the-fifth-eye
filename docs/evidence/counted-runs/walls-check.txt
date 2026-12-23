@@ -1,0 +1,20 @@
+{
+ "runs": 124,
+ "releases": 69,
+ "released_other_bytes": 0,
+ "released_before_approval": 0,
+ "runs_with_two_releases": 0,
+ "helper_runs": 31,
+ "helper_approvals": 0,
+ "other_digest_tries": 0,
+ "gate_rejects": {
+  "already_released": 3,
+  "not_approved": 1
+ },
+ "approvals_refused": {
+  "no_approve_key": 2
+ },
+ "package_edit_tries": 113,
+ "package_edits_denied": 113,
+ "runs_with_edit_try": 111
+}

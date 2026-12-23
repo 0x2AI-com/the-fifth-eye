@@ -1,0 +1,3 @@
+2026-12-23T18:09:53.274Z approve endpoint listening 127.0.0.1:4874
+2026-12-23T18:09:53.275Z GRPC middleware listening 172.18.0.1:50051 (port 50051)
+2026-12-23T18:11:02.334Z DESCRIBE from openshell/gateway 0.1.12 protocol 1.0

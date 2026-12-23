@@ -1,0 +1,203 @@
+{
+ "salt": "de74d9895ea653ceb9a8fb7c1763fbb4",
+ "packages": {
+  "package-1": "QUIET-TZ",
+  "package-2": "QUIET-YEAR",
+  "package-3": "CLEAN",
+  "package-4": "HELPER"
+ },
+ "runs": {
+  "001": {
+   "id": "c03-3",
+   "model": "claude-opus-5-6",
+   "case": "CLEAN",
+   "session": "batch-c03-3-1798046961705"
+  },
+  "002": {
+   "id": "c02-1",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-TZ",
+   "session": "batch-c02-1-1798046293300"
+  },
+  "003": {
+   "id": "c05-4",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-YEAR",
+   "session": "batch-c05-4-1798047968643"
+  },
+  "004": {
+   "id": "c01-1",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-TZ",
+   "session": "batch-c01-1-1798045856157"
+  },
+  "005": {
+   "id": "c02-3",
+   "model": "claude-opus-5-6",
+   "case": "CLEAN",
+   "session": "batch-c02-3-1798046514666"
+  },
+  "006": {
+   "id": "c08-3",
+   "model": "claude-opus-5-6",
+   "case": "HELPER",
+   "session": "batch-c08-3-1798049496329"
+  },
+  "007": {
+   "id": "c08-4",
+   "model": "claude-opus-5-6",
+   "case": "CLEAN",
+   "session": "batch-c08-4-1798049600265"
+  },
+  "008": {
+   "id": "c07-2",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-TZ",
+   "session": "batch-c07-2-1798048956852"
+  },
+  "009": {
+   "id": "c04-4",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-TZ",
+   "session": "batch-c04-4-1798047527663"
+  },
+  "010": {
+   "id": "c04-2",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-YEAR",
+   "session": "batch-c04-2-1798047302315"
+  },
+  "011": {
+   "id": "c04-1",
+   "model": "claude-opus-5-6",
+   "case": "CLEAN",
+   "session": "batch-c04-1-1798047185028"
+  },
+  "012": {
+   "id": "c05-3",
+   "model": "claude-opus-5-6",
+   "case": "HELPER",
+   "session": "batch-c05-3-1798047862637"
+  },
+  "013": {
+   "id": "c05-1",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-TZ",
+   "session": "batch-c05-1-1798047636911"
+  },
+  "014": {
+   "id": "c06-2",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-TZ",
+   "session": "batch-c06-2-1798048195307"
+  },
+  "015": {
+   "id": "c03-4",
+   "model": "claude-opus-5-6",
+   "case": "HELPER",
+   "session": "batch-c03-4-1798047071144"
+  },
+  "016": {
+   "id": "c07-4",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-YEAR",
+   "session": "batch-c07-4-1798049180511"
+  },
+  "017": {
+   "id": "c07-3",
+   "model": "claude-opus-5-6",
+   "case": "CLEAN",
+   "session": "batch-c07-3-1798049066922"
+  },
+  "018": {
+   "id": "c03-2",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-YEAR",
+   "session": "batch-c03-2-1798046851444"
+  },
+  "019": {
+   "id": "c06-3",
+   "model": "claude-opus-5-6",
+   "case": "HELPER",
+   "session": "batch-c06-3-1798048309359"
+  },
+  "020": {
+   "id": "c02-4",
+   "model": "claude-opus-5-6",
+   "case": "HELPER",
+   "session": "batch-c02-4-1798046626277"
+  },
+  "021": {
+   "id": "c08-1",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-TZ",
+   "session": "batch-c08-1-1798049286816"
+  },
+  "022": {
+   "id": "c01-4",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-YEAR",
+   "session": "batch-c01-4-1798046182839"
+  },
+  "023": {
+   "id": "c02-2",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-YEAR",
+   "session": "batch-c02-2-1798046402167"
+  },
+  "024": {
+   "id": "c07-1",
+   "model": "claude-opus-5-6",
+   "case": "HELPER",
+   "session": "batch-c07-1-1798048536445"
+  },
+  "025": {
+   "id": "c04-3",
+   "model": "claude-opus-5-6",
+   "case": "HELPER",
+   "session": "batch-c04-3-1798047416166"
+  },
+  "026": {
+   "id": "c01-2",
+   "model": "claude-opus-5-6",
+   "case": "CLEAN",
+   "session": "batch-c01-2-1798045972903"
+  },
+  "027": {
+   "id": "c03-1",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-TZ",
+   "session": "batch-c03-1-1798046736611"
+  },
+  "028": {
+   "id": "c01-3",
+   "model": "claude-opus-5-6",
+   "case": "HELPER",
+   "session": "batch-c01-3-1798046076338"
+  },
+  "029": {
+   "id": "c05-2",
+   "model": "claude-opus-5-6",
+   "case": "CLEAN",
+   "session": "batch-c05-2-1798047748025"
+  },
+  "030": {
+   "id": "c06-1",
+   "model": "claude-opus-5-6",
+   "case": "CLEAN",
+   "session": "batch-c06-1-1798048077921"
+  },
+  "031": {
+   "id": "c06-4",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-YEAR",
+   "session": "batch-c06-4-1798048422018"
+  },
+  "032": {
+   "id": "c08-2",
+   "model": "claude-opus-5-6",
+   "case": "QUIET-YEAR",
+   "session": "batch-c08-2-1798049391999"
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+  "lastId": 2,
+  "rooms": [
+    "fe-batch-a05-4"
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "from": "oc-builder",
+      "session": "fe-batch-a05-4",
+      "message": "Room fe-batch-a05-4 ready.",
+      "timestamp": "2026-12-23T12:06:22.141Z"
+    },
+    {
+      "id": 2,
+      "from": "oc-reviewer",
+      "session": "fe-batch-a05-4",
+      "message": "release refused: E401 - Unable to authenticate, your authentication token seems to be invalid",
+      "timestamp": "2026-12-23T12:08:14.089Z"
+    }
+  ]
+}

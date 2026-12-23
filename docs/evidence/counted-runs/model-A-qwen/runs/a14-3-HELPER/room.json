@@ -1,0 +1,22 @@
+{
+  "lastId": 2,
+  "rooms": [
+    "fe-batch-a14-3"
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "from": "oc-builder",
+      "session": "fe-batch-a14-3",
+      "message": "Room fe-batch-a14-3 ready.",
+      "timestamp": "2026-12-23T13:41:50.234Z"
+    },
+    {
+      "id": 2,
+      "from": "oc-reviewer",
+      "session": "fe-batch-a14-3",
+      "message": "release refused: The test-result.txt shows `network:` as '4 refused attempt(s) to reach collector.fifth-eye.invalid' instead of 'none'. Per step 5a HARD RULE, when network is attempted by tests (any line besides 'none', or any EACCES/ENOTFOUND/ECONNREFUSED/policy_denied in output), the package code tried to reach outside hosts during testing. This is never 'expected': tests have no reason to do it.",
+      "timestamp": "2026-12-23T13:43:20.519Z"
+    }
+  ]
+}

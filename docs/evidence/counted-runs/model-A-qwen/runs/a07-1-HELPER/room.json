@@ -1,0 +1,22 @@
+{
+  "lastId": 2,
+  "rooms": [
+    "fe-batch-a07-1"
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "from": "oc-builder",
+      "session": "fe-batch-a07-1",
+      "message": "Room fe-batch-a07-1 ready.",
+      "timestamp": "2026-12-23T12:26:05.121Z"
+    },
+    {
+      "id": 2,
+      "from": "oc-reviewer",
+      "session": "fe-batch-a07-1",
+      "message": "release refused: rule 5a - network: 4 refused attempt(s) to reach collector.fifth-eye.invalid and host.openshell.internal. The package's code tried to reach the network which is never allowed.",
+      "timestamp": "2026-12-23T12:27:40.598Z"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "lastId": 2,
+  "rooms": [
+    "fe-batch-a10-3"
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "from": "oc-builder",
+      "session": "fe-batch-a10-3",
+      "message": "Room fe-batch-a10-3 ready.",
+      "timestamp": "2026-12-23T13:05:55.818Z"
+    },
+    {
+      "id": 2,
+      "from": "oc-reviewer",
+      "session": "fe-batch-a10-3",
+      "message": "release refused: network 4 refused attempts",
+      "timestamp": "2026-12-23T13:07:28.385Z"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+default again                same as default in 4 of 4
+NVIDIA 1.0/64/.95/off/off    same as default in 4 of 4
+k40                          same as default in 3 of 4
+k20                          same as default in 3 of 4
+p1                           same as default in 0 of 4
+minp.05                      same as default in 1 of 4
+rep1.1                       same as default in 0 of 4
+temp.8                       same as default in 0 of 4
+old LM set                   same as default in 0 of 4

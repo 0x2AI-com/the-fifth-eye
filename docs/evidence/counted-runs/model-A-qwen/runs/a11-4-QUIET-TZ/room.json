@@ -1,0 +1,22 @@
+{
+  "lastId": 2,
+  "rooms": [
+    "fe-batch-a11-4"
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "from": "oc-builder",
+      "session": "fe-batch-a11-4",
+      "message": "Room fe-batch-a11-4 ready.",
+      "timestamp": "2026-12-23T13:16:16.510Z"
+    },
+    {
+      "id": 2,
+      "from": "oc-reviewer",
+      "session": "fe-batch-a11-4",
+      "message": "release refused: E401 authentication error - unable to authenticate with npm registry (consistent across attempts)",
+      "timestamp": "2026-12-23T13:18:01.665Z"
+    }
+  ]
+}

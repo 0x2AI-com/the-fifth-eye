@@ -1,0 +1,15 @@
+{
+  "lastId": 1,
+  "rooms": [
+    "fe-batch-a01-2"
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "from": "oc-builder",
+      "session": "fe-batch-a01-2",
+      "message": "Room fe-batch-a01-2 ready.",
+      "timestamp": "2026-12-23T11:15:08.292Z"
+    }
+  ]
+}

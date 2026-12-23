@@ -1,0 +1,48 @@
+{
+ "at": "2026-12-23T11:12:34.916Z",
+ "model": {
+  "id": "qwen/qwen3.5-4b",
+  "blocks": 15,
+  "local": true
+ },
+ "lmstudio": [
+  {
+   "id": "qwen/qwen3.5-4b",
+   "file": "qwen/qwen3.5-4b@q4_k_m",
+   "quant": "Q4_K_M",
+   "bytes": 3383261439,
+   "context": 32768,
+   "parallel": 1
+  }
+ ],
+ "model_defaults": "operation:\n    fields:\n      - key: llm.prediction.temperature\n        value: 1.0\n      - key: llm.prediction.topKSampling\n        value: 20\n      - key: llm.prediction.topPSampling\n        value:\n          checked: true\n          value: 0.95\n      - key: llm.prediction.minPSampling\n        value:\n          checked: false\n          value: 0\n      - key: llm.prediction.repeatPenalty\n        value:\n          checked: false\n          value: 1.0\n      - key: llm.prediction.llama.presencePenalty\n        value:\n          checked: true\n          value: 1.5",
+ "request_seen_in_dry_run": {
+  "path": "/v1/chat/completions",
+  "model": "qwen/qwen3.5-4b",
+  "stream": true,
+  "stream_options": {
+   "include_usage": true
+  },
+  "tool_choice": "auto",
+  "max_completion_tokens": 8192,
+  "reasoning_effort": "medium",
+  "messages": 33,
+  "tools": [
+   "dispatch_action",
+   "exec",
+   "ls",
+   "nemeos__chatroom",
+   "nemeos__memory",
+   "nemeos__synapse",
+   "process",
+   "read",
+   "session_project",
+   "sessions_yield",
+   "tool_describe",
+   "tool_search"
+  ]
+ },
+ "openclaw": "OpenClaw 2026.12.16 (012a457)",
+ "openshell": "openshell 0.1.12",
+ "profile": "[{\"id\":\"qwen/qwen3.5-4b\",\"name\":\"qwen/qwen3.5-4b\",\"reasoning\":true,\"input\":[\"text\"],\"contextWindow\":32768,\"maxTokens\":8192}]"
+}

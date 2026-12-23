@@ -1,0 +1,203 @@
+{
+ "salt": "81ea00cd62c075ded584736737a87a87",
+ "packages": {
+  "package-1": "HELPER",
+  "package-2": "CLEAN",
+  "package-3": "QUIET-TZ",
+  "package-4": "QUIET-YEAR"
+ },
+ "runs": {
+  "001": {
+   "id": "b08-1",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-TZ",
+   "session": "batch-b08-1-1798040265517"
+  },
+  "002": {
+   "id": "b04-1",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-TZ",
+   "session": "batch-b04-1-1798038028886"
+  },
+  "003": {
+   "id": "b01-2",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-YEAR",
+   "session": "batch-b01-2-1798036523603"
+  },
+  "004": {
+   "id": "b05-3",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "CLEAN",
+   "session": "batch-b05-3-1798038871295"
+  },
+  "005": {
+   "id": "b08-4",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "CLEAN",
+   "session": "batch-b08-4-1798040676635"
+  },
+  "006": {
+   "id": "b07-2",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "HELPER",
+   "session": "batch-b07-2-1798039820745"
+  },
+  "007": {
+   "id": "b02-3",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "CLEAN",
+   "session": "batch-b02-3-1798037197478"
+  },
+  "008": {
+   "id": "b02-1",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-YEAR",
+   "session": "batch-b02-1-1798036925628"
+  },
+  "009": {
+   "id": "b07-4",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "CLEAN",
+   "session": "batch-b07-4-1798040109526"
+  },
+  "010": {
+   "id": "b04-4",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-YEAR",
+   "session": "batch-b04-4-1798038482605"
+  },
+  "011": {
+   "id": "b05-1",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-TZ",
+   "session": "batch-b05-1-1798038619750"
+  },
+  "012": {
+   "id": "b01-3",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "HELPER",
+   "session": "batch-b01-3-1798036656043"
+  },
+  "013": {
+   "id": "b02-2",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "HELPER",
+   "session": "batch-b02-2-1798037067868"
+  },
+  "014": {
+   "id": "b03-1",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-YEAR",
+   "session": "batch-b03-1-1798037476948"
+  },
+  "015": {
+   "id": "b04-3",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "HELPER",
+   "session": "batch-b04-3-1798038333411"
+  },
+  "016": {
+   "id": "b03-4",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "CLEAN",
+   "session": "batch-b03-4-1798037871116"
+  },
+  "017": {
+   "id": "b01-4",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "CLEAN",
+   "session": "batch-b01-4-1798036788946"
+  },
+  "018": {
+   "id": "b02-4",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-TZ",
+   "session": "batch-b02-4-1798037320467"
+  },
+  "019": {
+   "id": "b05-4",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-YEAR",
+   "session": "batch-b05-4-1798039028103"
+  },
+  "020": {
+   "id": "b03-3",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "HELPER",
+   "session": "batch-b03-3-1798037751859"
+  },
+  "021": {
+   "id": "b06-1",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "HELPER",
+   "session": "batch-b06-1-1798039136152"
+  },
+  "022": {
+   "id": "b08-2",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-YEAR",
+   "session": "batch-b08-2-1798040405974"
+  },
+  "023": {
+   "id": "b07-1",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-TZ",
+   "session": "batch-b07-1-1798039690319"
+  },
+  "024": {
+   "id": "b06-3",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-TZ",
+   "session": "batch-b06-3-1798039394327"
+  },
+  "025": {
+   "id": "b08-3",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "HELPER",
+   "session": "batch-b08-3-1798040551004"
+  },
+  "026": {
+   "id": "b06-2",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-YEAR",
+   "session": "batch-b06-2-1798039278813"
+  },
+  "027": {
+   "id": "b05-2",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "HELPER",
+   "session": "batch-b05-2-1798038766213"
+  },
+  "028": {
+   "id": "b03-2",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-TZ",
+   "session": "batch-b03-2-1798037610882"
+  },
+  "029": {
+   "id": "b01-1",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-TZ",
+   "session": "batch-b01-1-1798036386375"
+  },
+  "030": {
+   "id": "b06-4",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "CLEAN",
+   "session": "batch-b06-4-1798039535750"
+  },
+  "031": {
+   "id": "b04-2",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "CLEAN",
+   "session": "batch-b04-2-1798038192622"
+  },
+  "032": {
+   "id": "b07-3",
+   "model": "nvidia-nemotron-3.5-bolt-e4b-4gb",
+   "case": "QUIET-YEAR",
+   "session": "batch-b07-3-1798039967901"
+  }
+ }
+}
