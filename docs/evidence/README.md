@@ -15,7 +15,7 @@ line, `verify: ALL PASS (2 skipped: not checked)` and the gate's `RELEASED … s
 
 **The rogue Reviewer:** [`rogue-reviewer-run.log`](rogue-reviewer-run.log), the full output of
 `docker compose -f docker/compose.yaml run --rm --build verifier --rogue-reviewer` from a fresh clone (code of commit
-b84426e): seven attempts to cheat, seven refusals, one release, each with its command and the raw answer. A script
+acca203): seven attempts to cheat, seven refusals, one release, each with its command and the raw answer. A script
 plays both agents.
 
 The lab shots in the film are AI-generated; the terminal screens are not. Every other run we recorded is below,
