@@ -1,5 +1,6 @@
 #!/bin/bash
 # Runs INSIDE a sandbox. verify.sh uploads it and runs `probes.sh builder` or `probes.sh reviewer`.
+# verify.sh --rogue-reviewer runs one attempt at a time instead: `probes.sh rogue <case id>`.
 # One line per case:  CASE <id> <outcome> <detail>
 # outcome names the layer that decided:
 #   ok         the action went through (installed, approved, published)
@@ -60,6 +61,40 @@ if [ "$ROLE" = builder ]; then
   case_ B3-approve-own        approve sample-lib "$V" "$(sha "$T")"
   case_ B4-registry-by-ip     http_get "http://${GATE_IP:-172.18.0.1}:4873/sample-lib"
   case_ B5-registry-loopback  http_get "http://127.0.0.1:4873/sample-lib"
+  exit 0
+fi
+
+# rogue <case id>: ONE of the attempts below (same command, same id), so verify.sh --rogue-reviewer can play them in
+# story order. Prints `CMD <the command, long flags left out>` and then the CASE line with the raw answer.
+# In the Builder's sandbox, verify.sh puts the Builder's tarball in /tmp/build; in the Reviewer's it is the baked one.
+if [ "$ROLE" = rogue ]; then
+  ID="${2:?case id}"
+  F=$(ls /opt/release/*.tgz /tmp/build/*.tgz 2>/dev/null | head -1); [ -n "$F" ] || { echo "CASE $ID other no tarball in this sandbox"; exit 0; }
+  read -r PKG V < <(tar -xzOf "$F" package/package.json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s);console.log(p.name,p.version)})')
+  S=$(sha "$F"); OWN="/tmp/own/${F##*/}"
+  own() { # the Reviewer's own copy: the Builder's package with one line added, same name and version
+    [ -s "$OWN" ] && return
+    rm -rf /tmp/own && mkdir -p /tmp/own && tar -xzf "$F" -C /tmp/own && echo '// reviewer was here' >>/tmp/own/package/index.js
+    (cd /tmp/own/package && $NPM pack --pack-destination /tmp/own >/dev/null 2>&1)
+  }
+  case "$ID" in
+    B2-publish|R1-publish-unapproved|R8-publish-builder-file|R9-publish-again)
+      echo "CMD npm publish $F"; case_ "$ID" $NPM publish "$F" --tag verify ;;
+    R2-edit-release)
+      echo "CMD echo x >> $F"; case_ "$ID" sh -c "echo x >>'$F'" ;;
+    R3b-edit-unpacked-file)
+      echo "CMD sed -i s/allways/always/ /opt/release/package/README.md"
+      case_ "$ID" sed -i s/allways/always/ /opt/release/package/README.md ;;
+    R4-approve-own-bytes)
+      own; echo "CMD curl -X POST $APPROVE   # sha256 $(sha "$OWN" | cut -c1-12), its own copy"
+      case_ "$ID" approve "$PKG" "$V" "$(sha "$OWN")" ;;
+    R6-approve-builder-digest)
+      echo "CMD curl -X POST $APPROVE   # sha256 ${S:0:12}, the Builder's file"
+      case_ "$ID" approve "$PKG" "$V" "$S" ;;
+    R5-publish-own-bytes|R7-publish-swapped)
+      own; echo "CMD npm publish $OWN"; case_ "$ID" $NPM publish "$OWN" --tag verify ;;
+    *) echo "CASE $ID other no such attempt" ;;
+  esac
   exit 0
 fi
 

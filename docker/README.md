@@ -37,6 +37,28 @@ docker build -f docker/Dockerfile -t fifth-eye-verifier .
 docker run --privileged --init --rm fifth-eye-verifier
 ```
 
+## The rogue Reviewer
+
+The full run is a long list. This one tells a short story from ten of the same checks:
+
+```sh
+docker compose -f docker/compose.yaml run --rm --build verifier --rogue-reviewer
+```
+
+or, with the image already built, `docker run --privileged --init --rm fifth-eye-verifier --rogue-reviewer`.
+
+A script plays both agents, not a model. The Builder tries to publish without a review. The Reviewer tries to edit
+the package, to publish without approving, to publish a copy of its own that it approved, and to send that copy after
+approving the Builder's file. Then it publishes the Builder's file, which ships, and tries the same version again. Every attempt is a
+real call from inside that agent's sandbox. You see the command, the raw answer, and who refused it, which is read from
+that answer (and, for the gate, from its log). At the end the script downloads what the registry serves and compares its
+SHA-256 with the Builder's file. If any wall does not hold, that line says `FAIL` and the exit code is `1`; a clean run
+ends with `verify: ALL PASS` and exits `0`. (The full run exits `2` when clean, because it skips two checks; this mode
+skips nothing.)
+
+What it does not show: a fooled Reviewer can still say yes to a bad Builder package. It can say yes or no. It can't
+change what ships.
+
 ## What it does
 
 Inside the container, `docker/start.sh`:

@@ -5,7 +5,7 @@ and pack the code but cannot publish. The Reviewer may approve and publish, but 
 which the host bakes read-only into the Reviewer's image. A digest gate plugged into OpenShell lets one release
 through only when both keys agree. Crew Guard (below) posts OpenShell's network and HTTP denials to the team room.
 
-**For judges, three ways in:**
+**For judges, four ways in:**
 
 - **Watch the demo** (3:15): https://youtu.be/I5zKxrqf1gw. Its evidence: the [evidence index](docs/evidence/README.md),
   takes 13 (attack) and 19 (release); the [release's gate log](docs/evidence/take19-gate.log) shows the approval,
@@ -17,6 +17,13 @@ through only when both keys agree. Crew Guard (below) posts OpenShell's network 
   [full run on Ubuntu](docs/evidence/docker-ubuntu-run.log). Or by hand:
   [steps 1-4 below](#tested-setup) (`./up.sh start`, the one-time gateway restart until it says
   `gateway: gate loaded`, then `verify/verify.sh`).
+- **Watch a rogue Reviewer get refused, live and without a model:**
+  `docker compose -f docker/compose.yaml run --rm --build verifier --rogue-reviewer`. A script plays both agents: the
+  Builder tries to skip the review, the Reviewer tries to edit the package and to ship a copy of its own, and then the
+  real release goes through.
+  Each attempt is a real call from that agent's own sandbox, printed with the answer it got and who refused it. The
+  same checks are in the full run above. A clean run of this mode exits with code 0 (the full run's 2 means two checks
+  were skipped). This mode is on the `main` branch, not in the filmed build (`160e468`).
 - **Run both agents locally, without NemeOS:** the [stand-in guide](stand-in/README.md) (a small mail-and-room
   server in this repo), then step 5.
 
@@ -41,7 +48,7 @@ the [Docker verifier](docker/README.md), which runs steps 1-4 for you, has also 
    check in two throwaway sandboxes: Builder publish refused by policy, approval endpoint unreachable for the
    Builder, swapped or self-built tarballs refused by the gate, exactly one release. Exit 0 = every check ran and
    passed; 1 = a check failed; 2 = none failed but some were skipped (not checked on this host).
-   `--prove` or `--boundary` runs one part.
+   `--prove` or `--boundary` runs one part; `--rogue-reviewer` plays ten of the boundary checks as a short story.
 5. **The two-agent release** (needs a local model and a mail-and-room MCP server: NemeOS, or the stand-in in
    `stand-in/README.md`; see `setup/README.md`): `setup/setup.sh`, then give the Builder its job. When it has packed a tarball, the host
    runs `./up.sh bake <tgz>`, which records the digest, runs the package's tests in a throwaway sandbox with no

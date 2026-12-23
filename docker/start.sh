@@ -111,7 +111,7 @@ grep -q '^gateway: gate loaded' "$STATE_DIR/up.out" || exit 1
 previous_gate_lines=0
 if [ -f "$GATE_LOG" ]; then previous_gate_lines="$(wc -l <"$GATE_LOG")"; fi
 verify_status=0
-verify/verify.sh || verify_status=$?
+verify/verify.sh "$@" || verify_status=$?
 if [ -f "$GATE_LOG" ]; then
   awk -v previous="$previous_gate_lines" 'NR > previous && / RELEASED sample-lib 0\.0\.0-verify\./' "$GATE_LOG"
 fi

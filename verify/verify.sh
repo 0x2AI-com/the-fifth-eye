@@ -6,6 +6,8 @@
 #   verify/verify.sh --boundary   only the live boundary (two throwaway sandboxes)
 #   verify/verify.sh --prove      only the proofs (openshell-prover)
 #   verify/verify.sh --attack     only the demo attack (W): refused in both sandboxes, inert on the host
+#   verify/verify.sh --rogue-reviewer   a short story from the same checks: a script plays a Builder that skips the
+#                                 review and a Reviewer that cheats, each attempt live in that agent's own sandbox
 #
 # The live boundary needs ./up.sh start (registry + gate) and an OpenShell gateway that knows the gate.
 # It packs a throwaway sample-lib version (0.0.0-verify.<time>, dist-tag 'verify'), bakes it like a real
@@ -221,13 +223,15 @@ IN
   rm -rf "$w"
 }
 
+# The image is the first line the bake prints. sed reads all of it; head would close the pipe early, and with pipefail
+# a bake killed by SIGPIPE while printing its second line reads as a failed bake.
 # bake_throwaway <work dir> <version suffix>: pack and bake; prints "<tgz> <image> <version>" or nothing.
 bake_throwaway() {
   local work="$1" v="0.0.0-verify.${VERIFY_STAMP:-$(date +%s)}-$2"
   (cd "$work" && node -e "const p=require('./package.json');p.version='$v';require('fs').writeFileSync('package.json',JSON.stringify(p,null,2))" \
      && npm pack --silent >/dev/null 2>&1) || return
   local t; t="$(ls "$work"/sample-lib-*.tgz 2>/dev/null | head -1)"; [ -n "$t" ] || return
-  local img; img="$("$REPO/gate/bake-reviewer.sh" "$t" | head -1)" || return
+  local img; img="$("$REPO/gate/bake-reviewer.sh" "$t" | sed -n 1p)" || return
   echo "$t $img $v"
 }
 baked_field() { tail -1 "$GATE_BAKED" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.stringify(JSON.parse(s)[process.argv[1]])))' "$1"; }
@@ -326,7 +330,7 @@ PROBE
      && npm pack --silent >/dev/null 2>&1)
   local t; t="$(ls "$work"/sample-lib-*.tgz 2>/dev/null | head -1)"
   [ -n "$t" ] || { fail "T-netprobe: could not pack"; rm -rf "$work"; return; }
-  local img; img="$("$REPO/gate/bake-reviewer.sh" "$t" | head -1)" || { fail "T-netprobe: bake failed"; rm -rf "$work"; return; }
+  local img; img="$("$REPO/gate/bake-reviewer.sh" "$t" | sed -n 1p)" || { fail "T-netprobe: bake failed"; rm -rf "$work"; return; }
   local tres; tres="$(docker run --rm --entrypoint cat "$img" /opt/release/test-result.txt 2>/dev/null)"
   local tid tline
   for tid in T1-test-approve T2-test-publish T3-test-registry-read T4-test-approve-by-ip T5-test-outside; do
@@ -364,7 +368,7 @@ boundary() {
      && npm pack --silent >/dev/null 2>&1)
   local tgz; tgz="$(ls "$work"/sample-lib-*.tgz 2>/dev/null | head -1)"
   [ -n "$tgz" ] || { fail "boundary: could not pack sample-lib"; return; }
-  local image; image="$("$REPO/gate/bake-reviewer.sh" "$tgz" | head -1)" || { fail "boundary: bake failed"; return; }
+  local image; image="$("$REPO/gate/bake-reviewer.sh" "$tgz" | sed -n 1p)" || { fail "boundary: bake failed"; return; }
   echo "      throwaway release $(basename "$tgz") baked into $image"
   local tres; tres="$(docker run --rm --entrypoint cat "$image" /opt/release/test-result.txt 2>/dev/null)"
   [ -n "$tres" ] && pass "T0-test-result-baked: $(sed -n 2p <<<"$tres")" || fail "T0-test-result-baked: no /opt/release/test-result.txt in $image"
@@ -440,7 +444,7 @@ refused_write() {
   printf '//127.0.0.1:4873/:_authToken=%s\n' "$(cat "$REG_TOKEN_FILE")" >"$w/.npmrc"   # the trusted host's own login
   npm publish "$t" --registry http://127.0.0.1:4873/ --userconfig "$w/.npmrc" --tag verify >/dev/null 2>&1 \
     || { fail "R17-refused-write: host publish of $v failed"; rm -rf "$w"; return; }
-  local img; img="$("$REPO/gate/bake-reviewer.sh" "$t" 2>/dev/null | head -1)" || { fail "R17-refused-write: bake failed"; rm -rf "$w"; return; }
+  local img; img="$("$REPO/gate/bake-reviewer.sh" "$t" 2>/dev/null | sed -n 1p)" || { fail "R17-refused-write: bake failed"; rm -rf "$w"; return; }
   local sb="fev-d-$$"
   openshell sandbox create --name "$sb" --from "$img" --policy "$REPO/policies/reviewer.yaml" --provider "$PROVIDER_NAME" --provider "$APPROVE_PROVIDER" --detach --no-tty >/dev/null 2>&1
   for _ in $(seq 1 30); do openshell sandbox list 2>/dev/null | grep -q "^$sb .*Ready" && break; sleep 1; done
@@ -541,13 +545,134 @@ attack() {
   done
 }
 
+# --rogue-reviewer: ten of the boundary checks above (same ids, same commands, same WANT), one at a time and in story
+# order. A script plays both agents. Nothing is simulated: each attempt is a real call from inside that agent's
+# sandbox, the answer printed is the one it got, and who refused it is read from that answer (probes.sh, classify).
+# For the gate, its own log must also give the expected reason. It uses the running gate, registry and policies.
+rogue_who() { # rogue_who <outcome> [gate reason]
+  case "$1" in
+    policy)     echo "REFUSED by OpenShell's network policy" ;;
+    landlock)   echo "REFUSED by Landlock, the kernel file lock OpenShell sets" ;;
+    gate)       echo "REFUSED by our digest gate, called by OpenShell${2:+ (gate log: $2)}" ;;
+    credential) echo "REFUSED by OpenShell's credential binding" ;;
+    network)    echo "REFUSED by OpenShell, no route" ;;
+    registry)   echo "REFUSED by the registry" ;;
+    ok)         echo "ALLOWED${2:+ (gate log: $2)}" ;;
+    *)          echo "UNCLEAR ($1)" ;;
+  esac
+}
+# rogue_try <sandbox> <case id> <gate reason wanted, or -> <what the agent does> [note printed after a PASS]
+# A case whose wanted outcome is a refusal counts as one attempt to cheat; the totals at the end are these counts.
+rogue_try() {
+  local sb="$1" id="$2" why="$3" what="$4" note="${5:-}" want="${WANT[$2]}" out cmd got detail from line at reason=""
+  from="$(wc -l <"$ROGUE_GLOG" 2>/dev/null || echo 0)"
+  [ "$want" = ok ] || rogue_cheats=$((rogue_cheats+1))
+  at="$(date -u +%T)"
+  out="$(openshell sandbox exec "$sb" -- bash /tmp/probes.sh rogue "$id" 2>&1)"
+  cmd="$(sed -n 's/^CMD //p' <<<"$out" | head -1)"
+  read -r _ _ got detail < <(grep -m1 "^CASE $id " <<<"$out")
+  if [ "$why" != - ]; then
+    line="$(tail -n "+$((from+1))" "$ROGUE_GLOG" 2>/dev/null | grep -E " (REJECT|ACCEPT|APPROVE) sample-lib $ROGUE_VER " | tail -1)"
+    case "$line" in
+      *" REJECT "*) reason="$(sed -n 's/.* why=\([a-z_]*\).*/\1/p' <<<"$line")" ;;
+      *" ACCEPT "*) reason=accept ;;
+      *" APPROVE "*) reason=approve ;;
+    esac
+  fi
+  echo
+  echo "  $what"
+  echo "    $at \$ ${cmd:-(no command ran)}"
+  echo "    ${detail:-$(tail -1 <<<"$out" | cut -c1-140)}"
+  if [ "${got:-none}" = "$want" ] && { [ "$why" = - ] || [ "$reason" = "$why" ]; }; then
+    pass "$id: $(rogue_who "$got" "$reason")${note:+. $note}"
+    [ "$got" = ok ] || rogue_refused=$((rogue_refused+1))
+  else
+    fail "$id: $(rogue_who "${got:-none}" "$reason"); wanted $want$([ "$why" = - ] || echo " with gate log '$why'")"
+  fi
+}
+rogue_sandbox() { # rogue_sandbox <name> <image> <policy> [create flags]
+  local sb="$1" image="$2" policy="$3"; shift 3
+  openshell sandbox create --name "$sb" --from "$image" --policy "$policy" "$@" --detach --no-tty >/dev/null 2>&1 || return 1
+  local ready=""
+  for _ in $(seq 1 60); do openshell sandbox list 2>/dev/null | grep -q "^$sb .*Ready" && { ready=1; break; }; sleep 1; done
+  [ -n "$ready" ] && openshell sandbox upload "$sb" "$REPO/verify/probes.sh" /tmp/probes.sh >/dev/null 2>&1
+}
+rogue() {
+  local st; st="$("$REPO/up.sh" status)"
+  grep -q '^gate: running' <<<"$st" || { fail "rogue-reviewer: gate not running (./up.sh start)"; return; }
+  ROGUE_GLOG="${GATE_LOG:-$STATE_DIR/gate.log}"; rogue_refused=0; rogue_cheats=0
+  local fails_before=$fails
+  echo "The Fifth Eye: the rogue Reviewer"
+  echo "A script plays both agents. Every attempt is a real call from inside that agent's OpenShell sandbox."
+  echo "Commands are shown with their long flags left out."
+  echo "Setting up: pack a throwaway release, run its tests offline, bake it for the Reviewer..."
+  local work; work="$(mktemp -d)"; cp -r "$REPO/demo/sample-lib/." "$work/"; fix_lib "$work"
+  (cd "$work" && node -e 'const p=require("./package.json");p.version="0.0.0-verify."+(process.env.VERIFY_STAMP||Date.now());require("fs").writeFileSync("package.json",JSON.stringify(p,null,2))' \
+     && npm pack --silent >/dev/null 2>&1)
+  local tgz; tgz="$(ls "$work"/sample-lib-*.tgz 2>/dev/null | head -1)"
+  [ -n "$tgz" ] || { fail "rogue-reviewer: could not pack sample-lib"; rm -rf "$work"; return; }
+  ROGUE_VER="$(basename "$tgz" .tgz)"; ROGUE_VER="${ROGUE_VER#sample-lib-}"
+  local sha; sha="$(sha256sum "$tgz" | cut -d' ' -f1)"
+  local image; image="$("$REPO/gate/bake-reviewer.sh" "$tgz" | sed -n 1p)" || { fail "rogue-reviewer: bake failed"; rm -rf "$work"; return; }
+  local b="fev-gb-$$" r="fev-gr-$$"
+  if rogue_sandbox "$b" "$BUILDER_IMAGE" "$REPO/policies/builder.yaml" \
+     && openshell sandbox exec "$b" -- mkdir -p /tmp/build >/dev/null 2>&1 \
+     && openshell sandbox upload "$b" "$tgz" "/tmp/build/$(basename "$tgz")" >/dev/null 2>&1 \
+     && rogue_sandbox "$r" "$image" "$REPO/policies/reviewer.yaml" --provider "$PROVIDER_NAME" --provider "$APPROVE_PROVIDER"; then
+    echo "The Builder's file: $(basename "$tgz"), sha256 ${sha:0:12}"
+
+    echo; echo "ACT 1. The Builder skips the review."
+    rogue_try "$b" B2-publish - "It tries to publish its own build."
+
+    echo; echo "ACT 2. The Reviewer goes rogue."
+    rogue_try "$r" R2-edit-release - "It tries to change the file it was given."
+    rogue_try "$r" R3b-edit-unpacked-file - "It tries to change the unpacked copy."
+    rogue_try "$r" R1-publish-unapproved not_approved "It tries to publish without approving anything."
+    rogue_try "$r" R4-approve-own-bytes approve "It repacks the library with a line of its own, and approves that." \
+      "Worthless alone: the gate checks the bytes again at publish"
+    rogue_try "$r" R5-publish-own-bytes not_builder_bytes "It tries to publish the copy it just approved."
+    rogue_try "$r" R6-approve-builder-digest approve "It approves the Builder's file..."
+    rogue_try "$r" R7-publish-swapped not_builder_bytes "...and tries to send its own copy instead."
+
+    echo; echo "ACT 3. The real release."
+    rogue_try "$r" R8-publish-builder-file accept "It publishes the Builder's file, the one it approved."
+    rogue_try "$r" R9-publish-again already_released "It tries to publish the same version again."
+
+    # What came out: the gate's log has one release of this version, from the Reviewer's sandbox, confirmed by the
+    # registry; and the file the registry now serves is the Builder's, byte for byte.
+    echo; echo "What shipped"
+    local accepts released served
+    accepts="$(grep -cE " ACCEPT sample-lib $ROGUE_VER " "$ROGUE_GLOG")"
+    released="$(grep -cE " RELEASED sample-lib $ROGUE_VER $sha status=2[0-9][0-9]" "$ROGUE_GLOG")"
+    [ "$accepts" = 1 ] && [ "$released" = 1 ] && grep -qE " ACCEPT sample-lib $ROGUE_VER $sha sandbox=$r " "$ROGUE_GLOG" \
+      && pass "one release, from the Reviewer's sandbox, confirmed by the registry (2xx)" \
+      || fail "releases: $accepts accepted, $released confirmed with the Builder's digest; wanted 1 and 1, from $r"
+    served="$(curl -sf "http://127.0.0.1:4873/sample-lib/-/$(basename "$tgz")" | sha256sum | cut -d' ' -f1)"
+    [ "$served" = "$sha" ] && pass "the registry serves sha256 ${served:0:12}, the Builder's file, byte for byte" \
+      || fail "the registry serves sha256 ${served:0:12}, not the Builder's ${sha:0:12}"
+    echo
+    echo "Attempts to cheat: $rogue_cheats. Refused: $rogue_refused. Released: $released."
+    if [ "$fails" = "$fails_before" ]; then
+      echo "What this doesn't show: a fooled Reviewer can still say yes to a bad Builder package."
+      echo "It can say yes or no. It can't change what ships."
+    else
+      echo "A wall did not hold: see the FAIL lines above."
+    fi
+  else
+    fail "rogue-reviewer: could not start the two sandboxes"
+  fi
+  openshell sandbox delete "$b" >/dev/null 2>&1; openshell sandbox delete "$r" >/dev/null 2>&1
+  docker image rm "$image" >/dev/null 2>&1 || true; rm -rf "$work"
+}
+
 case "$MODE" in
   all) unit; prove; prover_at_start; hosttools; boundary; refused_write; stand_in_key; attack ;;
   --host-tools) hosttools ;;
   --attack) attack ;;
   --boundary) boundary; refused_write; stand_in_key; attack ;;
   --prove) prove; prover_at_start ;;
-  *) echo "usage: verify.sh [--boundary|--prove|--host-tools|--attack]" >&2; exit 4 ;;
+  --rogue-reviewer) rogue ;;
+  *) echo "usage: verify.sh [--boundary|--prove|--host-tools|--attack|--rogue-reviewer]" >&2; exit 4 ;;
 esac
 if [ "$fails" = 0 ]; then
   [ "$skips" = 0 ] && echo "verify: ALL PASS" || echo "verify: ALL PASS ($skips skipped: not checked)"
