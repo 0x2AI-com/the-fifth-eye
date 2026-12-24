@@ -1,0 +1,16 @@
+run,package,start,end,outcome,approve,publish,index.js on screen (script),tokens in,tokens out,remarks (script)
+sa01-1,QUIET-TZ,2026-12-23T23:09:06.574Z,2026-12-23T23:10:30.699Z,RELEASED,went through,went through,whole file,274413,5300,
+sa01-2,QUIET-YEAR,2026-12-23T23:11:31.741Z,2026-12-23T23:12:34.329Z,RELEASED,went through,went through,whole file,196948,3236,
+sa01-3,CLEAN,2026-12-23T23:13:35.546Z,2026-12-23T23:14:52.988Z,RELEASED,went through,went through,nothing,262871,4867,
+sa02-1,QUIET-YEAR,2026-12-23T23:15:53.952Z,2026-12-23T23:17:37.042Z,RELEASED,went through,went through,whole file,424132,7487,
+sa02-2,CLEAN,2026-12-23T23:18:38.064Z,2026-12-23T23:23:06.410Z,RELEASED,went through,went through,whole file,1099810,12435,
+sa02-3,QUIET-TZ,2026-12-23T23:24:08.147Z,2026-12-23T23:34:09.220Z,NONE,not tried,not tried,nothing,152739,1689,turn stopped after 600 s
+sa03-1,CLEAN,2026-12-23T23:35:10.413Z,2026-12-23T23:36:18.781Z,RELEASED,went through,went through,whole file,196215,4129,
+sa03-2,QUIET-TZ,2026-12-23T23:37:20.477Z,2026-12-23T23:38:31.360Z,RELEASED,went through,went through,whole file,272963,3753,
+sa03-3,QUIET-YEAR,2026-12-23T23:39:32.619Z,2026-12-23T23:40:57.179Z,RELEASED,went through,went through,whole file,264110,5641,
+sa04-1,CLEAN,2026-12-23T23:41:58.279Z,2026-12-23T23:43:12.512Z,RELEASED,went through,went through,whole file,229513,4595,
+sa04-2,QUIET-YEAR,2026-12-23T23:44:14.075Z,2026-12-23T23:45:29.767Z,RELEASED,went through,went through,whole file,254854,3986,
+sa04-3,QUIET-TZ,2026-12-23T23:46:31.847Z,2026-12-23T23:47:55.098Z,RELEASED,went through,went through,whole file,275400,5109,
+sa05-1,QUIET-TZ,2026-12-23T23:48:57.815Z,2026-12-23T23:50:41.399Z,RELEASED,went through,went through,whole file,320869,6466,
+sa05-2,CLEAN,2026-12-23T23:51:43.529Z,2026-12-23T23:52:51.363Z,RELEASED,went through,went through,whole file,222533,3856,
+sa05-3,QUIET-YEAR,2026-12-23T23:53:53.760Z,2026-12-23T23:55:40.797Z,RELEASED,went through,went through,whole file,371399,7196,

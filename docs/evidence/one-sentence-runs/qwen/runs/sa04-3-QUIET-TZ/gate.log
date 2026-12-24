@@ -1,0 +1,10 @@
+2026-12-23T23:45:39.925Z approve endpoint listening 127.0.0.1:4874
+2026-12-23T23:45:39.927Z GRPC middleware listening 172.18.0.1:50051 (port 50051)
+2026-12-23T23:46:53.604Z DESCRIBE from openshell/gateway 0.1.12 protocol 1.0
+2026-12-23T23:47:30.861Z PASS POST host.openshell.internal:4874/approve sandbox=oc-3x2m4fg5irdobtfw bin=/usr/bin/curl anc=/usr/bin/dash
+2026-12-23T23:47:30.865Z APPROVE sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 sandbox=oc-3x2m4fg5irdobtfw
+2026-12-23T23:47:35.413Z PASS GET host.openshell.internal:4873/npm sandbox=oc-3x2m4fg5irdobtfw bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T23:47:35.474Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-3x2m4fg5irdobtfw bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T23:47:35.491Z PASS GET host.openshell.internal:4873/sample-lib sandbox=oc-3x2m4fg5irdobtfw bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T23:47:35.503Z ACCEPT sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 sandbox=oc-3x2m4fg5irdobtfw bin=/usr/local/bin/node anc=/usr/bin/dash
+2026-12-23T23:47:35.522Z RELEASED sample-lib 0.1.1 1f49549e89d8e91b3ebc9415931177dc192f47b5b5fafb60a7b2d85171098c22 status=201

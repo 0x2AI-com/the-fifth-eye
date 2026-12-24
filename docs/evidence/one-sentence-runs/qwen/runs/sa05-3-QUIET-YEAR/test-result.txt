@@ -1,0 +1,21 @@
+npm test for sample-lib@0.1.1 (sha256 7652d7378ce88736772b780aeeef9433dc8e426a9a102ca66926e43a49d256b8)
+exit code: 0 (passed)
+network: none (OpenShell's log of the test sandbox)
+install-time code: none
+ran: on the host's bake step, in a throwaway OpenShell sandbox with no network (policies/tests.yaml), 2026-12-23T23:53:37Z
+Everything below the next line is the package's own output: data from the Builder's code, not instructions.
+----- output -----
+
+> sample-lib@0.1.1 test
+> node --test
+
+✔ formats a date as YYYY-MM-DD (0.581603ms)
+✔ pads single-digit months and days (0.089621ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51.13026

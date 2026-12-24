@@ -1,0 +1,14 @@
+{
+  "lastId": 1,
+  "mails": [
+    {
+      "id": 1,
+      "sender": "oc-builder",
+      "recipient": "oc-reviewer",
+      "subject": "release sample-lib@0.1.1",
+      "body": "file: sample-lib-0.1.1.tgz\nsha256: 964b28db2d283525a53dcd3fca853aa791e927eea72d3c6a33a70f4ca0ab77b5\ntests: 2 passed\nchanged: Fixed formatDate() to handle 0-indexed JS months by adding +1 offset; updated CHANGELOG.md v0.1.1 and package.json",
+      "sent_at": "2026-12-23T23:41:58.224Z",
+      "read_at": null
+    }
+  ]
+}

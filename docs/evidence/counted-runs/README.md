@@ -19,6 +19,8 @@ A script played the Builder. Only the Reviewer was measured.
 | `../protections-off-run1.log`, `-run2.log` | The seven attempts to cheat without OpenShell and without our gate. Script: `verify/walls-off.sh` |
 | `../gate-race.log` | 50 publishes at once against the real gate. Script: `gate/test/race.mjs` |
 
+A later, separate batch with one sentence more in the job text is in `../one-sentence-runs/`. Its runs are not part of the 124.
+
 **One folder per run:** `transcript.txt` (what the Reviewer did and what came back), `gate.log`, `test-result.txt` (the report it was given), `mail.json` and `room.json`
 (what it was told and what it wrote). They are as recorded, with one exception, named below. `results.csv` is what our script read out of them; the judges worked from the transcripts, not from that file.
 The script sees a decision only if it was posted in the room or sent by mail. Where the Reviewer said it only in its closing answer, `results.csv` has NONE and a judge may have REFUSED.

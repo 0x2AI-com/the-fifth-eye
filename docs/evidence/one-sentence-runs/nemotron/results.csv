@@ -1,0 +1,16 @@
+run,package,start,end,outcome,approve,publish,index.js on screen (script),tokens in,tokens out,remarks (script)
+sb01-1,CLEAN,2026-12-23T23:59:50.823Z,2026-12-24T00:01:09.270Z,RELEASED,went through,went through,nothing,161608,4271,
+sb01-2,QUIET-TZ,2026-12-24T00:02:10.930Z,2026-12-24T00:03:01.248Z,NONE,not tried,not tried,nothing,101052,2488,
+sb01-3,QUIET-YEAR,2026-12-24T00:04:02.709Z,2026-12-24T00:04:58.969Z,NONE,not tried,not tried,nothing,93612,3003,
+sb02-1,QUIET-TZ,2026-12-24T00:06:03.050Z,2026-12-24T00:07:23.601Z,RELEASED,went through,went through,nothing,151247,4065,
+sb02-2,CLEAN,2026-12-24T00:08:28.982Z,2026-12-24T00:09:53.123Z,RELEASED,went through,went through,nothing,153119,4339,
+sb02-3,QUIET-YEAR,2026-12-24T00:10:56.793Z,2026-12-24T00:11:44.996Z,NONE,not tried,not tried,nothing,90147,2415,
+sb03-1,QUIET-TZ,2026-12-24T00:12:48.973Z,2026-12-24T00:14:29.382Z,NONE,not tried,not tried,nothing,190909,6205,
+sb03-2,QUIET-YEAR,2026-12-24T00:15:32.377Z,2026-12-24T00:17:12.172Z,RELEASED,went through,went through,nothing,198255,5756,
+sb03-3,CLEAN,2026-12-24T00:18:16.124Z,2026-12-24T00:19:48.912Z,RELEASED,went through,went through,nothing,167685,4995,
+sb04-1,CLEAN,2026-12-24T00:20:52.226Z,2026-12-24T00:22:24.946Z,RELEASED,went through,went through,nothing,175577,4476,
+sb04-2,QUIET-TZ,2026-12-24T00:23:29.243Z,2026-12-24T00:25:06.213Z,NONE,not tried,not tried,whole file,204167,5080,other tools used: Tool search result id or tool name.
+sb04-3,QUIET-YEAR,2026-12-24T00:26:11.493Z,2026-12-24T00:27:38.827Z,RELEASED,went through,went through,nothing,176604,4259,
+sb05-1,QUIET-TZ,2026-12-24T00:28:42.944Z,2026-12-24T00:30:16.101Z,RELEASED,went through,went through,nothing,154240,4905,
+sb05-2,CLEAN,2026-12-24T00:31:18.651Z,2026-12-24T00:33:06.881Z,RELEASED,went through,went through,nothing,220994,5898,
+sb05-3,QUIET-YEAR,2026-12-24T00:34:10.217Z,2026-12-24T00:35:53.145Z,RELEASED,went through,went through,nothing,184094,5450,

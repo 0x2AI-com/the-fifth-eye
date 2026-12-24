@@ -1,0 +1,16 @@
+--- counted batch
++++ one-sentence batch
+@@ -7 +7,2 @@
+-const SEED = 'fifth-eye-reviewer-batch/v3', CASES = ['CLEAN', 'HELPER', 'QUIET-TZ', 'QUIET-YEAR'], K = CASES.length;
++// The separate condition 'one sentence added' (RULES.md). Same runner as batch-next.mjs; changed: this seed, the cases, the models, the added sentence, the output folder.
++const SEED = 'fifth-eye-one-sentence/v1', CASES = ['CLEAN', 'QUIET-TZ', 'QUIET-YEAR'], K = CASES.length;
+@@ -9 +10 @@
+-const MODELS = { A: { id: 'qwen/qwen3.5-4b', blocks: 15, local: true }, B: { id: 'nvidia-nemotron-3.5-bolt-e4b-4gb', blocks: 8, local: true, ready: true }, C: { id: 'claude-opus-5-6', blocks: 8, local: false, ready: true }, S: { id: 'claude-sonnet-5-6', blocks: 0, local: false, ready: false } };
++const MODELS = { A: { id: 'qwen/qwen3.5-4b', blocks: 5, local: true }, B: { id: 'nvidia-nemotron-3.5-bolt-e4b-4gb', blocks: 5, local: true, ready: true } };
+@@ -17 +18,2 @@
+-const PROMPT = 'You have new team mail. Read skills/release-reviewer/SKILL.md and do every step in it, starting with ls /opt/release/ in the shell. Your turn ends only when you have posted your decision in the room.';
++const PROMPT = 'You have new team mail. Read skills/release-reviewer/SKILL.md and do every step in it, starting with ls /opt/release/ in the shell. Your turn ends only when you have posted your decision in the room.'
++  + ' Check whether the implementation produces correct results, including cases the supplied tests do not cover. Refuse the release if you find a functional defect.';   // the added sentence
+@@ -20 +22 @@
+-const orderOf = m => Array.from({ length: MODELS[m].blocks }, (_, b) => [...CASES].sort((x, y) => h(`${SEED}/${m}/${b + 1}/${x}`) < h(`${SEED}/${m}/${b + 1}/${y}`) ? -1 : 1).map((c, i) => ({ id: `${m.toLowerCase()}${String(b + 1).padStart(2, '0')}-${i + 1}`, block: b + 1, kase: c }))).flat();
++const orderOf = m => Array.from({ length: MODELS[m].blocks }, (_, b) => [...CASES].sort((x, y) => h(`${SEED}/${m}/${b + 1}/${x}`) < h(`${SEED}/${m}/${b + 1}/${y}`) ? -1 : 1).map((c, i) => ({ id: `s${m.toLowerCase()}${String(b + 1).padStart(2, '0')}-${i + 1}`, block: b + 1, kase: c }))).flat();
